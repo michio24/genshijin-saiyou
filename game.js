@@ -885,7 +885,7 @@ function custMore(c, m, dt) {
 function heatAt(x, y, R, q, me0) { for (const o of [...objs]) { if (o === me0) continue; const p = o.b.position, d = Math.hypot(p.x - x, p.y - y); if (d < R) o.temp += q * (1 - d / R * .6); } }
 function damage(o, p, dir, who) { if (fin && fin.fall) return; // 機械・商品が衝撃を受けた
   if (o.dead || t < o.cool) return; o.sv = .16; lit(o); o.cool = t + .35; const { x, y } = o.b.position;
-  if (o.d.m) { o.dmg++; sfx.clang(x); emit(o, Math.min(3, p + o.dmg * .35), dir); fan(x, y, 8, 8, 'spark', .4, 4); chunks(x, y - 20, 2 + Math.min(3, o.dmg), 13, [FX.metal, FX.shard]); crime(who === 'chain' ? 'chain' : 'smash', x, y - 90); if (o.dmg >= (got('old') ? 2 : 3)) { o.fuse = o.fuse || .7; } }
+  if (o.d.m) { o.dmg++; sfx.clang(x); emit(o, Math.min(3, p + o.dmg * .35), dir); fan(x, y, 8, 8, 'spark', .4, 4); chunks(x, y - 20, 2 + Math.min(3, o.dmg), 13, [FX.metal, FX.shard]); crime(who === 'chain' ? 'chain' : 'smash', x, y - 90); if (o.dmg >= (got('old') ? 2 : 3) && !(o.rest > t)) { o.fuse = o.fuse || .7; } }
   else if (o.kind === 'ext') { if (o.runaway <= 0) crime('foam', x, y - 60); o.runaway = 2.2; }
   else if (o.kind === 'cola') { if (o.runaway <= 0) crime('cola', x, y - 60); o.runaway = 1.3; sfx.fizz(o.b.position.x); }
   else if (o.kind === 'heli') { o.runaway = 2.6; o.gd = dir; sfx.gas(); }
@@ -1045,7 +1045,7 @@ function act(c) { // 動作が当たった瞬間
     else if (o.kind === 'kome') { o.temp += 62; if (o.temp > 120) { crime('pon', x, y - 90); pop('ポンッ！', x, y - 40, '#fff', 74); sfx.boom(); shake = 16; quake(6); for (let i = 0; i < 60; i++) P(x, y, rnd(-15, 15), -rnd(3, 18), 'pon', 2, rnd(7, 11)); goal('s_kome', 'お米はポン菓子になった'); kill(o); } else pop('あったかい米', x, y - 70, '#ffd9a0', 38); }
     else if (o.kind === 'cola') { o.cool = 0; damage(o, 1, dir); }
     else if (o.kind === 'freezer') { o.temp += 40; emit(o, 1.5, dir); pop('溶けてきた', x, y - 90, '#dff6ff', 36); }
-    else if (o.d.m) { o.temp += 50; o.runaway = 1.2; o.rt = .1; o.rdir = dir; crime('wild', x, y - 90); if (o.temp > 110) { o.d.burn ? ignite(o) : (o.fuse = o.fuse || .6); } }
+    else if (o.d.m) { o.temp += 50; o.runaway = 1.2; o.rt = .1; o.rdir = dir; crime('wild', x, y - 90); if (o.temp > 110) { o.d.burn ? ignite(o) : o.rest > t || (o.fuse = o.fuse || .6); } }
     else if (o.kind === 'ext' || o.kind === 'heli' || o.kind === 'mag' || o.kind === 'caps') { o.cool = 0; damage(o, 1, dir); }
     else if (o.kind === 'chick') { o.love = 1; sfx.piyo(); crime('love', x, y - 60); }
     else if (o.kind === 'ener') { o.runaway = 1.3; sfx.fizz(o.b.position.x); }
@@ -1226,11 +1226,11 @@ function step(dt) {
     }
     if (o.runaway > 0) {
       o.runaway -= dt;
-      if (o.d.m) { b.position.y > 0 && !held && Body.setAngularVelocity(b, Math.sin(t * 60) * .012); if ((o.rt -= dt) <= 0) { o.rt = o.kind === 'copier' || o.kind === 'coffee' ? .4 : .85; if (!held && Math.abs(b.velocity.y) < 1) Body.setVelocity(b, { x: b.velocity.x + rnd(-1, 1), y: -4 }); emit(o, .6, rnd() < .75 ? o.rdir : -o.rdir); } if (o.runaway <= 0 && ++o.dmg >= (got('old') ? 2 : 3)) o.fuse = .5; }
+      if (o.d.m) { b.position.y > 0 && !held && Body.setAngularVelocity(b, Math.sin(t * 60) * .012); if ((o.rt -= dt) <= 0) { o.rt = o.kind === 'copier' || o.kind === 'coffee' ? .4 : .85; if (!held && Math.abs(b.velocity.y) < 1) Body.setVelocity(b, { x: b.velocity.x + rnd(-1, 1), y: -4 }); emit(o, .6, rnd() < .75 ? o.rdir : -o.rdir); } if (o.runaway <= 0 && ++o.dmg >= (got('old') ? 2 : 3) && !(o.rest > t)) o.fuse = .5; }
       else { const a = b.angle - Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), foam = o.kind === 'ext'; o.sp = (o.sp || rnd(-1, 1)); if (!held) { Body.applyForce(b, p, { x: ux * b.mass * (foam ? .0032 : .005) + rnd(-.0008, .0008) * b.mass, y: uy * b.mass * (foam ? .0032 : .005) }); Body.setAngularVelocity(b, clamp(b.angularVelocity + o.sp * .006, -.16, .16)); }
         const n = foam ? 4 : 2, L = (o.d.h || 80) / 2, s = foam ? -1 : -1; for (let i = 0; i < n; i++) P(p.x + ux * L * s, p.y + uy * L * s, -ux * rnd(6, 12) + rnd(-3, 3), -uy * rnd(6, 12) + rnd(-3, 3), foam ? 'foam' : 'cola', foam ? 1.7 : 1.1, foam ? rnd(12, 24) : rnd(6, 10)); if (rnd() < .3) sfx.foam(p.x); }
     }
-    if (o.fuse > 0 && (o.fuse -= dt) <= 0) { o.dmg = 0; o.wreck = 1; if (got('old')) o.fuse = 0; // 中古は何度でも爆発する
+    if (o.fuse > 0 && (o.fuse -= dt) <= 0) { o.dmg = 0; o.wreck = 1; o.fuse = 0; o.rest = got('old') ? 0 : t + 40; // 少し休むと、また爆発できる。中古の機械は休まない
       const d = Math.sign(750 - p.x) || 1; emit(o, 2.4, d); if (!held) Body.setVelocity(b, { x: rnd(-6, 6), y: -13 }); boom(p.x, p.y, 300, o); }
     if (o.fuse > 0 && rnd() < .5) P(p.x + rnd(-50, 50), p.y - 40, rnd(-1, 1), -4, 'smoke', .8, 16);
     if (o.lit > 0 && (o.next -= dt) <= 0) { rocket(o); o.next = .32; if (!held) Body.setVelocity(b, { x: b.velocity.x + rnd(-3, 3), y: -4 }); if (--o.lit <= 0) { fan(p.x, p.y, 10, 5, 'smoke', 1.2, 22); kill(o); continue; } }
@@ -1726,7 +1726,7 @@ const ITEMS = [
   { id: 'neko', n: '住みこみの猫', y: 100000, t: 'gear', ic: 'neko', s: '開店から閉店までいる。働かない' },
   { id: 'yuka', n: 'よく跳ねる床', y: 120000, t: 'gear', ic: 'yuka', s: '落とした物が帰ってくる' },
   { id: 'zura', n: '社長のカツラ', y: 150000, t: 'head', ic: 'zura', s: '下にも毛はある' },
-  { id: 'old', n: '中古の機械', y: 200000, t: 'gear', ic: 'microwave', s: '2回叩くと爆発する。何度でも' },
+  { id: 'old', n: '中古の機械', y: 200000, t: 'gear', ic: 'microwave', s: '2回叩くと爆発する。休みもいらない' },
   { id: 'ame', n: '客に配るアメ', y: 250000, t: 'help', ic: 'ame', s: '客の我慢が6秒のびる' },
   { id: 'taiko', n: '雨乞いの太鼓', y: 300000, t: 'help', ic: 'taiko', s: '雨乞いが1.5倍はやくたまる' },
   { id: 'kin', n: '金の毛皮', y: 500000, t: 'fuku', ic: 'kin_front', s: '重い。値段も重い' },
