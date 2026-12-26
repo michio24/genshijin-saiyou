@@ -19,8 +19,9 @@ const SIZE = { microwave: [180, 130], coffee: [150, 175], oden: [190, 145], regi
   pc: [150, 130], tel: [120, 90], shred: [135, 145], hanko: [85, 125], shorui: [100, 115], plant: [155, 150], zou: [110, 110], zouh: [80, 80], chair: [120, 165], water: [100, 195], key: [42, 42], mail: [62, 50], zura: [110, 55],
   yasai: [190, 165], negi: [45, 105], kyabe: [74, 74], jihan: [160, 235], kinko: [160, 145], kin: [72, 56], kusu: [96, 110],
   yubune: [220, 225], shishi: [170, 170], onta: [150, 155], takkyu: [240, 170], karaoke: [160, 200], massage: [190, 200], gyunyu: [62, 115], oke: [110, 95], makura: [130, 80], zen: [190, 185], tanuki: [130, 165], tama2: [44, 44], manju: [64, 64], geyser: [200, 260], sen: [90, 85],
-  panel: [160, 150], xray: [200, 205], kanchi: [180, 235], hakari: [220, 215], suit: [110, 160], suity: [110, 160], suito: [150, 140], kinai: [160, 130], mokei: [170, 115], engine: [230, 220], pants: [84, 72], flap: [136, 222], toin: [160, 150], hone: [290, 340], hiko: [900, 620] };
-const WHO = ['sara', 'baba', 'hai', 'rock', 'goto', 'riki', 'nin', 'ali', 'gho', 'rob', 'ric', 'perm', 'bucho', 'sha', 'tetsu', 'ol', 'okami', 'saru', 'yukata', 'kicho', 'hoan', 'kanko'];
+  panel: [160, 150], xray: [200, 205], kanchi: [180, 235], hakari: [220, 215], suit: [110, 160], suity: [110, 160], suito: [150, 140], kinai: [160, 130], mokei: [170, 115], engine: [230, 220], pants: [84, 72], flap: [136, 222], toin: [160, 150], hone: [290, 340], hiko: [900, 620],
+  sosa: [170, 202], antena: [150, 212], robarm: [190, 230], utoi: [165, 182], sanso: [84, 168], pouch: [130, 128], ueki: [120, 146], helm: [120, 122], tsuki: [120, 115], ueki2: [190, 260], tape: [220, 220], ana: [260, 260], chikyu: [600, 600], eisei: [240, 130], capsule: [620, 516] };
+const WHO = ['sara', 'baba', 'hai', 'rock', 'goto', 'riki', 'nin', 'ali', 'gho', 'rob', 'ric', 'perm', 'bucho', 'sha', 'tetsu', 'ol', 'okami', 'saru', 'yukata', 'kicho', 'hoan', 'kanko', 'sencho', 'uchu', 'hakase'];
 const IMG = {}, VAR = {};
 const poses = w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `${w}_${i}`);
 const FILES = [ // 職場ごとに必要な絵。0は全職場共通＋コンビニ
@@ -28,9 +29,10 @@ const FILES = [ // 職場ごとに必要な絵。0は全職場共通＋コンビ
   ['shop2', 'fish', 'sakana', 'wien', 'shoku', 'egg2', 'tama', 'suika', 'suik2', 'tuna', 'kome', 'cart', 'robo', 'yasai', 'kyabe', 'kusu', ...['perm', 'ol'].flatMap(poses)],
   ['shop3', 'leaf', 'pc', 'tel', 'shred', 'hanko', 'shorui', 'plant', 'zou', 'zouh', 'chair', 'water', 'key', 'mail', 'zura', 'jihan', 'kinko', 'kin', ...['bucho', 'sha', 'tetsu', 'ol'].flatMap(poses)],
   ['shop4', 'fish', 'yubune', 'shishi', 'onta', 'takkyu', 'karaoke', 'massage', 'gyunyu', 'oke', 'makura', 'zen', 'tanuki', 'tama2', 'manju', 'geyser', 'sen', ...['okami', 'saru', 'yukata', 'perm', 'ol'].flatMap(poses)],
-  ['shop5', 'panel', 'xray', 'kanchi', 'hakari', 'suit', 'suity', 'suito', 'kinai', 'mokei', 'engine', 'pants', 'flap', 'toin', 'hone', 'hiko', 'wien', 'hanko', 'softc', ...['kicho', 'hoan', 'kanko', 'ol', 'sha'].flatMap(poses)]
+  ['shop5', 'panel', 'xray', 'kanchi', 'hakari', 'suit', 'suity', 'suito', 'kinai', 'mokei', 'engine', 'pants', 'flap', 'toin', 'hone', 'hiko', 'wien', 'hanko', 'softc', ...['kicho', 'hoan', 'kanko', 'ol', 'sha'].flatMap(poses)],
+  ['shop6', 'sosa', 'antena', 'robarm', 'utoi', 'sanso', 'pouch', 'ueki', 'helm', 'tsuki', 'ueki2', 'tape', 'ana', 'chikyu', 'eisei', 'capsule', 'wien', 'softc', ...['sencho', 'uchu', 'hakase', 'ol'].flatMap(poses)]
 ];
-const LOAD = {}, prog = [0, 0, 0, 0, 0];
+const LOAD = {}, prog = [0, 0, 0, 0, 0, 0];
 const BLANK = new Image(); BLANK.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const loadImg = n => LOAD[n] = LOAD[n] || new Promise(ok => {
   // 読み込みに失敗した絵を描くとゲームが止まるため、透明な絵に替えてから2回読み直す
@@ -85,6 +87,8 @@ const DEF = { // w,h: 当たり判定  burn: 燃える  m: 機械
   gyunyu: { n: '牛乳', w: 36, h: 92, food: 1 }, oke: { n: '湯おけ', w: 86, h: 66 }, makura: { n: '枕', w: 106, h: 50 }, zen: { n: 'お膳', w: 160, h: 96, food: 1 }, tanuki: { n: 'たぬきの置物', w: 88, h: 130 }, tama2: { n: 'ピンポン球', r: 17, bit: 1, cz: 20 }, manju: { n: '温泉まんじゅう', r: 23, food: 1, bit: 1, cz: 32 },
   panel: { n: 'ベルト操作盤', w: 130, h: 126, m: 1 }, xray: { n: '手荷物検査機', w: 168, h: 126, m: 1 }, kanchi: { n: '金属探知機', w: 150, h: 200, m: 1 }, hakari: { n: '重量計', w: 188, h: 104, m: 1 }, engine: { n: 'ジェットエンジン', w: 182, h: 178, m: 1 },
   suit: { n: 'スーツケース', w: 76, h: 116 }, suity: { n: 'スーツケース', w: 76, h: 116 }, suito: { n: '空のケース', w: 118, h: 100, bit: 1 }, kinai: { n: '機内食', w: 130, h: 70, food: 1 }, mokei: { n: '飛行機の模型', w: 138, h: 64 }, pants: { n: 'パンツ', w: 62, h: 44, bit: 1, cz: 31 },
+  sosa: { n: '重力装置', w: 140, h: 140, m: 1 }, antena: { n: '通信機', w: 116, h: 172, m: 1 }, robarm: { n: 'ロボットアーム', w: 130, h: 186, m: 1 }, utoi: { n: '宇宙トイレ', w: 134, h: 142, m: 1 },
+  sanso: { n: '酸素ボンベ', w: 54, h: 124, metal: 1 }, pouch: { n: '宇宙食', w: 100, h: 98, food: 1 }, ueki: { n: '実験の植物', w: 84, h: 112 }, ueki2: { n: '育った植物', w: 120, h: 220 }, helm: { n: 'ヘルメット', w: 94, h: 90 }, tsuki: { n: '月の石', w: 92, h: 88 },
   paper: { n: 'コピー用紙', w: 40, h: 52, bit: 1, burn: 1 }, rec: { n: 'レシート', w: 22, h: 50, bit: 1, burn: 1 }
 };
 const DAYS = [ // low=棚の機械 up=上の棚 fl=床 feat=その日の目玉の注文 ev=起きる出来事
@@ -106,20 +110,25 @@ const DAYS = [ // low=棚の機械 up=上の棚 fl=床 feat=その日の目玉�
   { pl: 3, mode: 'yu', n: '大宴会', low: ['steam', 'zen', 'karaoke', 'onta'], up: ['makura', 'gyunyu', 'kara', 'tanuki', 'hanabi'], fl: ['yubune', 'massage'], feat: ['rich', 'y_nagare', 'y_zen', 'keiko', 'jobutsu', 'y_omo', 'o_kata'], ev: ['mam', 'geyser', 'quake'], add: '宴会とマッサージ椅子。最後は旅館が…', last: 1 },
   { pl: 4, mode: 'ku', n: '初フライト', low: ['panel', 'suit', 'xray', 'suity'], up: ['suity', 'kinai', 'suit', 'bana'], fl: ['hakari', 'kanchi'], feat: ['k_ni', 'k_kin', 'k_hone', 'k_gyaku', 'k_omo'], ev: ['hiko'], add: '叩くとベルトが動く。速いほど高給料' },
   { pl: 4, mode: 'ku', n: '乗り遅れ', low: ['panel', 'coffee', 'suit', 'xray'], up: ['mokei', 'suity', 'hanko', 'kinai'], fl: ['kanchi', 'hakari'], feat: ['k_isogu', 'k_mokei', 'k_stamp', 'k_mai', 'k_tobu'], ev: ['neko', 'hiko', 'dark'], add: '機内食、模型、ハンコ、保安検査員' },
-  { pl: 4, mode: 'ku', n: '全便欠航', low: ['xray', 'suit', 'kinai', 'panel'], up: ['mokei', 'suity', 'kara', 'cola', 'hanabi'], fl: ['hakari', 'engine'], feat: ['k_kaze', 'k_isogu', 'k_hoan', 'k_tobu', 'rich', 'keiko', 'k_pan'], ev: ['mam', 'hiko', 'quake'], add: '本物のエンジンが届いた。最後は空港が…', last: 1 }
+  { pl: 4, mode: 'ku', n: '全便欠航', low: ['xray', 'suit', 'kinai', 'panel'], up: ['mokei', 'suity', 'kara', 'cola', 'hanabi'], fl: ['hakari', 'engine'], feat: ['k_kaze', 'k_isogu', 'k_hoan', 'k_tobu', 'rich', 'keiko', 'k_pan'], ev: ['mam', 'hiko', 'quake'], add: '本物のエンジンが届いた。最後は空港が…', last: 1 },
+  { pl: 5, mode: 'uc', n: '無重力の研修', low: ['sosa', 'pouch', 'sanso', 'utoi'], up: ['helm', 'pouch', 'tsuki', 'bana'], fl: ['robarm', 'antena'], feat: ['u_fuwa', 'u_ochi', 'u_shoku', 'u_arm', 'u_toi'], ev: ['inseki'], add: '機械を叩くと、重力が入ったり切れたり' },
+  { pl: 5, mode: 'uc', n: '船外に注意', low: ['sosa', 'coffee', 'sanso', 'tsuki'], up: ['ueki', 'helm', 'pouch', 'cola'], fl: ['robarm', 'utoi'], feat: ['u_ana', 'u_soto', 'u_jikken', 'u_sanso', 'u_ueki'], ev: ['neko', 'inseki', 'dark'], add: '爆発で壁に穴。何かを詰めれば止まる' },
+  { pl: 5, mode: 'uc', n: '帰還命令', low: ['antena', 'sanso', 'pouch', 'sosa'], up: ['ueki', 'helm', 'kara', 'hanabi'], fl: ['robarm', 'utoi'], feat: ['u_tsushin', 'u_ali', 'u_ana', 'u_kaeru', 'u_ijo', 'rich', 'u_ochi'], ev: ['mam', 'inseki', 'quake'], add: '地球に帰る日。乗ったまま、全部で', last: 1 }
 ];
 const PLACE = [
   { n: 'コンビニ', bg: 'shop', who: ['sara', 'baba', 'hai', 'rock'], unit: 'ひどさ', letter: ['コンビニ勤務を解き、スーパーマンモス店長代理を命ずる。', '前の店舗が無くなったため。'], go: 'スーパーへ出勤' },
   { n: 'スーパー', bg: 'shop2', who: ['perm', 'baba', 'sara', 'hai', 'ol', 'rock'], unit: 'ひどさ', letter: ['スーパー勤務を解き、株式会社マンモス本社の部長を命ずる。', '前の店舗も無くなったため。'], go: '本社へ出勤' },
   { n: 'オフィス', bg: 'shop3', who: ['bucho', 'ol', 'sara', 'tetsu', 'sha'], unit: '株価', letter: ['部長の任を解き、温泉旅館マンモスの番頭を命ずる。', '本社が無くなり、休養も必要なため。'], go: '旅館へ出勤' },
   { n: '温泉旅館', bg: 'shop4', who: ['yukata', 'baba', 'ol', 'hai', 'yukata', 'okami', 'perm', 'sara'], unit: 'ひどさ', letter: ['番頭の任を解き、マンモス空港の空港長を命ずる。', '旅館も無くなり、空いているのは空だけのため。'], go: '空港へ出勤' },
-  { n: '空港', bg: 'shop5', who: ['kanko', 'baba', 'sara', 'hoan', 'ol', 'kicho', 'hai', 'kanko'], unit: 'ひどさ', letter: ['空港長の任を解き、代表取締役社長を命ずる。', '空港も無くなり、ほかに誰も残っていないため。'], go: '就任式へ' }
+  { n: '空港', bg: 'shop5', who: ['kanko', 'baba', 'sara', 'hoan', 'ol', 'kicho', 'hai', 'kanko'], unit: 'ひどさ', letter: ['空港長の任を解き、宇宙ステーションの船長を命ずる。', '空港も無くなり、地上に空きが無いため。'], go: '宇宙へ出勤' },
+  { n: '宇宙ステーション', tab: '宇宙', bg: 'shop6', who: ['uchu', 'sara', 'hakase', 'baba', 'ali', 'sencho', 'rob', 'uchu', 'ol'], unit: 'ひどさ', letter: ['船長の任を解き、代表取締役社長を命ずる。', '地球には帰れたが、ほかに誰も残っていないため。'], go: '就任式へ' }
 ];
 const D0 = () => spec === DAILY ? today : spec === ENDLESS ? enDay : DAYS[day], PL = () => PLACE[DAYS[day].pl || 0], inPl = i => (DAYS[i].pl || 0), dayNo = i => DAYS.slice(0, i + 1).filter((d, j) => inPl(j) === inPl(i)).length;
 let HOME = [], day = 0;
-const TUNE = ['shop', 'super', 'office', 'ryokan', 'airport'], LASTP = PLACE.length - 1, yuOn = () => D0().mode === 'yu', // 旅館だけ、湯かさの決まりが加わる
+const TUNE = ['shop', 'super', 'office', 'ryokan', 'airport', 'space'], LASTP = PLACE.length - 1, yuOn = () => D0().mode === 'yu', // 旅館だけ、湯かさの決まりが加わる
   kuOn = () => D0().mode === 'ku', // 空港だけ、棚と床が動く
-  LV = () => D0().mode && !yuOn() && !kuOn() ? [20, 45, 80] : [15, 30, 50]; // 給料の倍率が上がる「ひどさ」
+  ucOn = () => D0().mode === 'uc', // 宇宙だけ、重力が切れて、壁に穴があく
+  LV = () => D0().mode && !yuOn() && !kuOn() && !ucOn() ? [20, 45, 80] : [15, 30, 50]; // 給料の倍率が上がる「ひどさ」
 const shuf = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
 function layout() { // 品物の並びを決める
   const D = D0(), L = D.rand ? { low: ['microwave', ...shuf(['oden', 'coffee', 'steam', 'fry', 'soft', 'kuji']).slice(0, 2), 'register'], up: ['bento', ...shuf(['bana', 'kara', 'ener', 'mag', 'cola']).slice(0, 3), 'hanabi'], fl: [...shuf(['copier', 'freezer', 'fan', 'gacha', 'atm']).slice(0, 2), pick(['ext', 'heli'])] } : D;
@@ -146,7 +155,7 @@ function spawn(kind, x, y, v) { // y は底辺
 function kill(o) { o.dead = 1; const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); Composite.remove(eng.world, o.b); if (me.hold === o) me.hold = null; if (me.hat === o) me.hat = null; }
 function fillQueue() { // 品ぞろえに合う注文を並べる
   const has = k => HOME.some(h => h[0] === k), can = id => { const o = ORDER[id]; return o.need.every(has) && (!o.any || o.any.some(has)); };
-  const D = D0(), feat = shuf((D.feat || []).filter(can)), rest = D.mode === 'ku' ? shuf(['k_ni', 'k_kin', 'k_hone', 'k_gyaku', 'k_omo', 'k_meshi', 'k_mokei', 'k_stamp', 'k_mai', 'k_tobu', 'k_hoan', 'k_pan', 'toilet', 'coffee', 'fire', 'bana', 'kara', 'cola'].filter(q => can(q) && !D.feat.includes(q))) : D.mode === 'yu' ? shuf(['y_furo', 'y_egg', 'y_milk', 'y_makura', 'y_manju', 'y_zen', 'y_senaka', 'y_pin', 'y_kara', 'y_oke', 'y_omo', 'y_saru', 'toilet', 'cold', 'o_kata', 'o_tea', 'high', 'kara', 'fire'].filter(q => can(q) && !D.feat.includes(q))) : D.mode === 'kabu' ? shuf(['copy', 'coffee', 'toilet', 'o_kata', 'o_tel', 'o_pc', 'o_nemui', 'o_tea', 'o_mail', 'o_meet', 'o_shred', 'o_hanko', 'fire', 'o_nomi', 'o_yosan'].filter(q => can(q) && !D.feat.includes(q))) : shuf(['bento', 'coffee', 'copy', 'ice', 'daikon', 'toilet', 'cold', 'hot', 'fire', 'cola', 'niku', 'age', 'bana', 'kara', 'gacha', 'atm', 'wind', 'high', 'soft', 'kuji'].filter(q => can(q) && !feat.includes(q) && (day || !['high'].includes(q))));
+  const D = D0(), feat = shuf((D.feat || []).filter(can)), rest = D.mode === 'uc' ? shuf(['u_fuwa', 'u_ochi', 'u_soto', 'u_ana', 'u_sanso', 'u_shoku', 'u_helm', 'u_ishi', 'u_ueki', 'u_tsushin', 'u_arm', 'u_toi', 'u_ijo', 'u_kaeru', 'u_jikken', 'u_ali', 'toilet', 'coffee', 'fire', 'bana', 'kara', 'cola'].filter(q => can(q) && !D.feat.includes(q))) : D.mode === 'ku' ? shuf(['k_ni', 'k_kin', 'k_hone', 'k_gyaku', 'k_omo', 'k_meshi', 'k_mokei', 'k_stamp', 'k_mai', 'k_tobu', 'k_hoan', 'k_pan', 'toilet', 'coffee', 'fire', 'bana', 'kara', 'cola'].filter(q => can(q) && !D.feat.includes(q))) : D.mode === 'yu' ? shuf(['y_furo', 'y_egg', 'y_milk', 'y_makura', 'y_manju', 'y_zen', 'y_senaka', 'y_pin', 'y_kara', 'y_oke', 'y_omo', 'y_saru', 'toilet', 'cold', 'o_kata', 'o_tea', 'high', 'kara', 'fire'].filter(q => can(q) && !D.feat.includes(q))) : D.mode === 'kabu' ? shuf(['copy', 'coffee', 'toilet', 'o_kata', 'o_tel', 'o_pc', 'o_nemui', 'o_tea', 'o_mail', 'o_meet', 'o_shred', 'o_hanko', 'fire', 'o_nomi', 'o_yosan'].filter(q => can(q) && !D.feat.includes(q))) : shuf(['bento', 'coffee', 'copy', 'ice', 'daikon', 'toilet', 'cold', 'hot', 'fire', 'cola', 'niku', 'age', 'bana', 'kara', 'gacha', 'atm', 'wind', 'high', 'soft', 'kuji'].filter(q => can(q) && !feat.includes(q) && (day || !['high'].includes(q))));
   queue = []; for (let i = 0; i < 12; i++) { if (i === 5 && !D.mode) queue.push('rob'); const s = i % 2 && rest.length || !feat.length ? rest : feat; if (s.length) queue.push(s.shift()); }
 }
 function reset() {
@@ -155,7 +164,7 @@ function reset() {
   shelves = [st(345, SHELF1 + 8, 630, 16, { collisionFilter: { category: 32 } }), st(340, SHELF2 + 7, 470, 14, { collisionFilter: { category: 32 } })]; line = []; wave = null; fin = null; omen = []; omenN = 0; document.body.classList.remove('camp'); hist = []; idleT = 0; lastDone = -9; knT = []; slick = []; seen = {}; log = []; sprT = 0; bolts = []; storm = null; wild = 0; setWild(0);
   Composite.add(eng.world, [floorB = st(470, FLOOR + 100, 3000, 200), ...shelves, st(-60, 300, 120, 2600), st(470, -420, 2000, 100),
     st(1000, 300, 120, 2600, { collisionFilter: { category: 16, mask: 2 | 8 } })]);
-  yu = newYu(); kb = newKb(); me = { x: 180, y: FLOOR, vx: 0, vy: 0, dir: 1, st: 'idle', t: 0, rot: 0, hold: null, cmd: null, soot: 0, idle: 0, ph: 0, sq: 0, sv: 0, ox: 0, afro: 0, chew: 0, hot: 0, emo: null, fireT: 0, giant: 0, helium: 0, magT: 0, seedT: 0, stamp: 0, cartO: null, hat: null, hatT: 0, hatN: 0, roarN: 0, gs: 1, view: 'side', arm: 0, armF: 0, head: 0, tn: 0, sn: 0, tf: 0, sf: 0, tilt: 0, el: 0, elF: 0, dw: 1, fc: '' };
+  yu = newYu(); kb = newKb(); zg = newZg(); me = { x: 180, y: FLOOR, vx: 0, vy: 0, dir: 1, st: 'idle', t: 0, rot: 0, hold: null, cmd: null, soot: 0, idle: 0, ph: 0, sq: 0, sv: 0, ox: 0, afro: 0, chew: 0, hot: 0, emo: null, fireT: 0, giant: 0, helium: 0, magT: 0, seedT: 0, stamp: 0, cartO: null, hat: null, hatT: 0, hatN: 0, roarN: 0, gs: 1, view: 'side', arm: 0, armF: 0, head: 0, tn: 0, sn: 0, tf: 0, sf: 0, tilt: 0, el: 0, elF: 0, dw: 1, fc: '' };
   cam = { z: 1, x: 470, y: 600, t: 0, tz: 1 }; cut = null; mgr = null; adoor = tdoor = 0; slow = 0; amb = newAmb(); mark = aim = null;
   layout(); HOME.forEach(h => spawn(...h)); petsIn(); if (D0().robo) spawn('robo', 420, FLOOR); ev = null; evs = shuf(D0().ev).slice(0, 3).map((k, i) => [rnd(125, 150) - i * 55, k]); beams = []; found = []; ufo = null;
   Events.on(eng, 'collisionStart', e => e.pairs.forEach(collide));
@@ -252,12 +261,28 @@ const ORDER = {
   k_hoan: { s: '怪しい物は\nありませんか', ok: '全部怪しかった', need: [], who: 'hoan', ic: 'f_hoan', tip: '違うやらかしを4種類見せよう' },
   k_pan: { s: '替えの\nパンツを…', ok: 'パンツは届いた。顔に', need: ['suit'], get: ['pants'], tip: 'スーツケースを叩けば、出てくる' },
   k_kaze: { s: '風を\n感じたい', ok: '風になった', need: ['engine'], tip: 'エンジンを叩けば、風が吹く' },
+  u_fuwa: { s: '体を軽く\nしたいのよ', ok: '重さはゼロ。悩みはそのまま', need: ['sosa'], tip: '重力装置を叩けば、浮く' },
+  u_ochi: { s: '地に足を\nつけたい', ok: '足は着いた。顔も', need: ['sosa'], ic: 'sosa', tip: '浮かせてから、もう一度叩こう' },
+  u_soto: { s: '外の空気が\n吸いたい', ok: '外に空気は無かった', need: [], ic: 'ana', tip: '機械を3回叩いて、壁に穴をあけよう' },
+  u_ana: { s: '壁に穴が\nあいてます！', ok: '穴はふさがった。材料は聞かないで', need: [], pay: 2, ic: 'tape', tip: '大きい物か客を、穴に投げて詰めよう' },
+  u_sanso: { s: '息が\n苦しい', ok: '酸素は届いた。ボンベごと', need: ['sanso'], get: ['sanso'], tip: '酸素ボンベを投げよう' },
+  u_shoku: { s: '宇宙食を\nください', ok: '宇宙食は飛んできた', need: ['pouch'], get: ['pouch', 'wien', 'egg'], tip: '宇宙食を投げるか、叩いて散らそう' },
+  u_helm: { s: 'ヘルメットを\n忘れました', ok: '頭は守られた。頭で', need: ['helm'], get: ['helm'], tip: 'ヘルメットを投げよう' },
+  u_ishi: { s: '月の石を\n見たい', ok: '月は見えた。星も見えた', need: ['tsuki'], get: ['tsuki'], tip: '月の石を投げよう' },
+  u_ueki: { s: '植物は\n育ちましたか', ok: '育った。育ちすぎた', need: ['ueki'], tip: '実験の植物を叩いてみよう' },
+  u_tsushin: { s: '地球と\n話したい', ok: 'つながった。地球ではない所に', need: ['antena'], tip: '通信機を叩けば、どこかにつながる' },
+  u_arm: { s: '船外作業を\nお願いします', ok: '作業は済んだ。客が動いた', need: ['robarm'], tip: 'ロボットアームを叩いてみよう' },
+  u_toi: { s: 'シャワーは\nどこですか', ok: '水は浴びた。出どころは聞かないで', need: ['utoi'], tip: '宇宙トイレを叩けば、水が出る' },
+  u_ijo: { s: '異常は\nないな？', ok: '異常しか無かった', need: [], who: 'sencho', ic: 'f_sencho', tip: '違うやらかしを4種類見せよう' },
+  u_kaeru: { s: '早く地球に\n帰りたい', ok: '出発はした', need: [], who: 'uchu', ic: 'f_uchu', tip: '客をつかんで、高く投げよう' },
+  u_jikken: { s: '重力の実験を\n3回ほど', ok: 'りんごより客が落ちた', need: ['sosa'], who: 'hakase', ic: 'f_hakase', tip: '重力を3回切りかえよう' },
+  u_ali: { s: 'イエ ニ\nデンワ シタイ', ok: '家は、すぐ上にいた', need: ['antena'], who: 'ali', tip: '通信機を叩こう' },
   rob: { s: '動くな！\n金を出せ！', ok: 'お金は出した', need: ['register'], rob: 1 }
 };
 // しばらく手が止まった時だけ出す助言。ここにない注文は tip か「〇〇を叩こう」で済ませる
 const AID = { k_kin: '金属探知機を叩こう', y_egg: '温泉たまごを叩こう', y_makura: '枕を投げよう', y_kara: 'カラオケを叩こう', y_manju: '蒸し器を叩こう', y_saru: 'バナナか、まんじゅうを当てよう', bento: '弁当をこすって温めてから、投げよう', coffee: 'コーヒーマシンを2、3回叩こう', toilet: '客をつかんで、左のトイレへ投げよう', cold: '客をこするか、火の近くへ', hot: '消火器か冷凍庫を叩いて冷やそう', fire: '花火をこすろう。投げてもいい', cola: 'コーラを投げよう', bana: 'バナナを投げよう', rich: '何でもいい。ひどさを20にしよう', niku3: '蒸し器を何度も叩こう', s_suika: 'スイカを投げよう', s_tuna: 'マグロを叩けば、床をすべっていく', s_kome: '米袋を叩こう', s_cola: 'コーラを投げよう', s_cart: 'カートを叩こう', o_shred: 'シュレッダーを叩くか、書類を噛もう', o_nemui: '叩くか、大声で吠えよう', o_tea: '水かコーヒーのマシンを叩こう', o_cool: 'ウォーターサーバーを何度か叩こう', rob: 'レジを叩いて金を渡すか、4回叩いて倒そう' };
 const aidOf = od => AID[od.id] || od.tip || (od.need[0] && `${DEF[od.need[0]].n}を叩こう`) || ''; for (const k in ORDER) ORDER[k].id = k;
-const CNAME = { kicho: '機長', hoan: '保安検査員', kanko: '観光客', okami: '女将', saru: 'サル', yukata: '浴衣の客', goto: '強盗', riki: '力士', nin: '忍者', ali: '宇宙人', gho: '幽霊', rob: 'ロボット', ric: '大富豪', bucho: '部長', sha: '社長', tetsu: '徹夜の社員', ol: '社員', perm: 'お客さん' };
+const CNAME = { sencho: '前の船長', uchu: '宇宙飛行士', hakase: '博士', kicho: '機長', hoan: '保安検査員', kanko: '観光客', okami: '女将', saru: 'サル', yukata: '浴衣の客', goto: '強盗', riki: '力士', nin: '忍者', ali: '宇宙人', gho: '幽霊', rob: 'ロボット', ric: '大富豪', bucho: '部長', sha: '社長', tetsu: '徹夜の社員', ol: '社員', perm: 'お客さん' };
 function makeCust(id, who, hx, x0) {
   const od = ORDER[id], gho = who === 'gho';
   const b = Bodies.rectangle(x0, FLOOR - 140, 84, 280, { friction: .5, frictionAir: .008, restitution: .25, density: who === 'riki' ? .0034 : .0011, chamfer: { radius: 34 }, collisionFilter: { category: 4, mask: gho ? 1 : 1 | 2 | 8 } });
@@ -276,7 +301,7 @@ function arriveIn() {
   const id = les ? LES[les.n][0] : queue[custN++ % queue.length], od = ORDER[id], who = od.who || (od.rob ? 'goto' : PL().who[(les ? les.n : custN - 1) % PL().who.length]); { const c = makeCust(id, who, 750, 1010); if (!les && !D0().mode && stats.met && stats.met.includes(who) && rnd() < .5) later(1.7, () => { if (line.includes(c) && !c.won) pop(pick(['また来ました', '今日は何が飛ぶの？', '前回は燃えました', '傘、返しに来ました']), clamp(c.b.position.x, 240, 700), c.b.position.y - 330, '#ffe0f4', 36); }); (stats.met ||= []).push(who); }
   if (les) { les.t = les.idle = 0; les.used = []; les.bad = 0; tut = 1; hint(''); return; }
   const brief = (s, n) => { hint(s); later(n, () => { if ($('hint').textContent === s) hint(!cust || cust.won || !cust.od.tip ? '' : cust.od.tip); }); };
-  if (custN === 1 && !day) tut = 1; if (lesFin) { lesFin = 0; brief('練習おわり。ここから本番', 3); } else if (custN === 1 && D0().mode === 'kabu' && dayNo(day) === 1) brief('やらかすと株価が上がる。高いうちに、かなえよう', 4.5); else if (custN === 1 && kuOn() && dayNo(day) === 1) brief('叩くほどベルトが速い。速いほど高給料', 5); else if (custN === 1 && yuOn() && dayNo(day) === 1) brief('叩くほど湯がたまる。深いほど高給料', 5); else if (od.tip && who !== 'goto') hint(od.tip); else if (od.rob) hint('強盗だ！ 金を渡すか、倒すか'); else if (custN === 2) brief('注文がかなう前に、いろいろやらかすと高給料', 5); else if (custN === 3 && (!D0().mode || yuOn() || kuOn())) brief('ひどさ×15、×30、×50で給料アップ', 5); else hint('');
+  if (custN === 1 && !day) tut = 1; if (lesFin) { lesFin = 0; brief('練習おわり。ここから本番', 3); } else if (custN === 1 && D0().mode === 'kabu' && dayNo(day) === 1) brief('やらかすと株価が上がる。高いうちに、かなえよう', 4.5); else if (custN === 1 && ucOn() && dayNo(day) === 1) brief('長く浮かせるほど高給料。叩けば落ちる', 5); else if (custN === 1 && kuOn() && dayNo(day) === 1) brief('叩くほどベルトが速い。速いほど高給料', 5); else if (custN === 1 && yuOn() && dayNo(day) === 1) brief('叩くほど湯がたまる。深いほど高給料', 5); else if (od.tip && who !== 'goto') hint(od.tip); else if (od.rob) hint('強盗だ！ 金を渡すか、倒すか'); else if (custN === 2) brief('注文がかなう前に、いろいろやらかすと高給料', 5); else if (custN === 3 && (!D0().mode || yuOn() || kuOn() || ucOn())) brief('ひどさ×15、×30、×50で給料アップ', 5); else hint('');
 }
 /* ---------- 練習（初日の最初の3人） ---------- */
 const LES = [['pay', 'お釣りは飛ぶもの。合格'], ['cola', '投げれば届く。合格'], ['bento', 'ひどいほど高給料。合格']];
@@ -328,9 +353,9 @@ function receipt(title, rows, n, gain, tip) {
 const TIER = [1, 1.2, 1.5, 2], tierOf = n => LV().filter(q => n >= q).length;
 const KEEP = .6; // オフィス: 契約のたびに株価は少し落ち着く
 function finish() { // 余罪まで数えてから精算
-  const c = cust, M = D0().mode, n = Math.max(1, hid), mul = c.od.pay || 1, tier = M === 'kabu' ? 1 : TIER[tierOf(n)], deep = yuOn() ? yuMul() : kuOn() ? kuMul() : 1, combo = M === 'crowd' ? 0 : Math.min(10, stats.combo++), gain = Math.round((M === 'kabu' ? 200 : 150) * n * mul * tier * deep * (1 + combo * .05) / 10) * 10; zukan('o:' + c.id); zCount('o:' + c.id); pay += gain; stats.ok++; $('pay').textContent = yen(pay); c.face = 'daze'; later(.6, () => leave(c)); coinsUp(c.b.position.x, c.b.position.y - 60, Math.min(16, 5 + (n >> 1)));
+  const c = cust, M = D0().mode, n = Math.max(1, hid), mul = c.od.pay || 1, tier = M === 'kabu' ? 1 : TIER[tierOf(n)], deep = yuOn() ? yuMul() : kuOn() ? kuMul() : ucOn() ? ucMul() : 1, combo = M === 'crowd' ? 0 : Math.min(10, stats.combo++), gain = Math.round((M === 'kabu' ? 200 : 150) * n * mul * tier * deep * (1 + combo * .05) / 10) * 10; zukan('o:' + c.id); zCount('o:' + c.id); pay += gain; stats.ok++; $('pay').textContent = yen(pay); c.face = 'daze'; later(.6, () => leave(c)); coinsUp(c.b.position.x, c.b.position.y - 60, Math.min(16, 5 + (n >> 1)));
   if (M === 'crowd') { wave.ok++; wave.gain += gain; pop(yen(gain), c.b.position.x, c.b.position.y - 190, '#8dffb0', 46); sfx.pay(); if (wave.ok === 1 || hid > wave.top) wave.top = hid; if (!line.some(q => q !== c && !q.won && q.st !== 'leave')) saveClip(n, `${wave.n}人の行列をさばいた`); return; }
-  receipt(c.won, log, n, gain, [mul > 1 && [c.who === 'sha' ? '大口契約' : c.id === 'y_nagare' ? 'プール代' : c.id === 'k_isogu' ? '特急料金' : '大富豪のチップ', `${mul}倍`], deep > 1 && [kuOn() ? 'ベルトボーナス' : '湯かさボーナス', `${deep}倍`], tier > 1 && ['大惨事ボーナス', `${tier}倍`], combo && [`${combo + 1}人連続で達成`, `+${combo * 5}%`]].filter(Boolean));
+  receipt(c.won, log, n, gain, [mul > 1 && [c.who === 'sha' ? '大口契約' : c.id === 'y_nagare' ? 'プール代' : c.id === 'k_isogu' ? '特急料金' : c.id === 'u_ana' ? '修理代' : '大富豪のチップ', `${mul}倍`], deep > 1 && [ucOn() ? '浮遊ボーナス' : kuOn() ? 'ベルトボーナス' : '湯かさボーナス', `${deep}倍`], tier > 1 && ['大惨事ボーナス', `${tier}倍`], combo && [`${combo + 1}人連続で達成`, `+${combo * 5}%`]].filter(Boolean));
   if (M === 'kabu') later(.7, () => { hid = Math.max(5, Math.round(hid * KEEP)); setHid(); }); saveClip(n, c.won);
 }
 function leave(c) { // 帰り方いろいろ
@@ -357,6 +382,7 @@ const CRIME = {
   massage: ['もみ飛ばした', 4, '客のそばでマッサージ椅子を叩く'], milk: ['牛乳噴射', 2, '牛乳をこする'], oke: ['湯おけがはまった', 3, '湯おけを客へ投げる'], makura: ['まくら投げ', 3, '枕を客へ投げる'], makurab: ['枕を投げ返された', 2, '枕を投げたあと、ぼんやりする'], saru: ['サルに投げ返された', 3, 'サルに合わない物を投げる'], zen: ['お膳返し', 3, 'お膳を叩く'], tanuki: ['たぬきが化けた', 2, 'たぬきの置物を叩く'], geyser: ['間欠泉', 4, '旅館の床から何かが…'],
   panel: ['ベルト逆走', 2, 'ベルト操作盤を叩く'], belt: ['ベルト加速', 3, 'ベルトを速くする'], boso: ['ベルト暴走', 8, 'ベルトを限界まで速くする'], loopc: ['客が荷物になった', 5, '客をベルトで一周させる'], loopm: ['機械が手荷物になった', 2, '機械をベルトで一周させる'], meloop: ['自分も手荷物', 4, '速いベルトの上で、ぼんやりする'], suit: ['荷物が全開', 2, 'スーツケースを叩く'], suitc: ['荷物が客に届いた', 3, 'スーツケースを客へ投げる'], kanchi: ['全員鳴った', 2, '金属探知機を叩く'], hone: ['骨まで見えた', 3, '客のそばで手荷物検査機を叩く'],
   hakari: ['重量オーバー', 4, '客のそばで重量計を叩く'], kinai: ['機内食が離陸', 3, '機内食を叩く'], mokei: ['店内で離陸', 3, '飛行機の模型を叩く'], engine: ['ジェット噴射', 4, 'エンジンを叩く'], pants: ['パンツが顔に', 3, '客にパンツを当てる'], pantsb: ['パンツを噛んだ', 2, 'パンツを噛む'], bosshu: ['没収された', 2, '保安検査員に物を投げる'], hiko: ['飛行機が館内を通過', 5, '空港の外から何かが…'],
+  muju: ['重力オフ', 2, '機械を叩いて、重力を切る'], dosun: ['全部落ちた', 4, '浮かせた物を、まとめて落とす'], gmax: ['重力の戻りすぎ', 8, '限界まで浮かせておく'], ana: ['壁に穴', 4, '壁に穴をあける'], sui: ['宇宙へ紛失', 2, '物を穴から吸い出させる'], fusagu: ['応急修理', 3, '大きい物で穴をふさぐ'], fusaguc: ['客で応急修理', 6, '客で穴をふさぐ'], ucme: ['命綱なし', 5, '穴のそばで、ぼんやりする'], sanso: ['ボンベ発射', 3, '酸素ボンベを叩く'], pouch: ['宇宙食が散乱', 3, '宇宙食を叩く'], ueki: ['育ちすぎた', 3, '実験の植物を叩く'], uekib: ['植物が客を試食', 4, '育った植物に客を近づける'], antena: ['知らない星に電話', 2, '通信機を叩く'], robarm: ['アームが客を投げた', 4, 'ロボットアームを叩く'], utoi: ['宇宙トイレ逆流', 3, '宇宙トイレを叩く'], helmc: ['頭部を保護', 2, '客にヘルメットをかぶせる'], tsuki: ['月が客に落ちた', 3, '月の石を客に当てる'], tsukib: ['月をかじった', 2, '月の石を噛む'], inseki: ['隕石が入店', 5, '宇宙の外から何かが…'],
   roar: ['店内で絶叫', 2, '吠える'], roarc: ['客が逃げまどう', 3, '客に向かって吠える'], talk: ['マンモスを追い返した', 6, 'マンモスに吠える'], wear: ['商品をかぶった', 2, 'かぶる'], beam: ['目からビーム', 4, 'レンジをかぶる'], copter: ['頭で空を飛んだ', 4, '扇風機をかぶる'], kata: ['客を肩車', 3, '客をかぶる'], hathana: ['頭から花火', 4, '花火をかぶる'],
   storm: ['店内で嵐', 5, '雨乞いをする'], bolt: ['客に落雷', 4, '雨乞い中、客に…'],
   oil: ['油が飛び散った', 2, 'フライヤーを叩く'], magnet: ['全部くっついた', 3, '磁石を叩く'], human: ['人間磁石', 4, '磁石を噛む'], pcust: ['人間花火', 6, '飛んでいる客に花火'], strike: ['客で機械をなぎ倒す', 4, '客を機械へ投げる'], bill: ['お札をまいた', 2, 'ATMを叩く'], alarm: ['警報が鳴った', 3, 'ATMを噛む'], laser: ['ロボがビームを撃った', 5, 'ロボットを充電する'], short: ['水でショート', 3, 'ロボットに液体'], pass: ['幽霊に空振り', 1, '幽霊にさわろうとする']
@@ -369,13 +395,14 @@ fish fish i_hit,splat f_perm egg2,suika suika i_hit,seed suik2 i_bite,curl tuna 
 key pc key,virus pc mail,call tel i_hit,shred shred i_paper,suck shred i_wind,stamp hanko i_toss,selfok f_me hanko,zura f_bucho zura,docs shorui i_hit,eatdoc shorui i_bite,zou zouh i_hit,chair chair i_hit,chrid chair f_me,water water i_hit,leaf plant i_bite,spr i_water i_fire,stop pc i_money,wreck i_ruin,jihan jihan i_hit,kinko kinko i_hit,vrec i_office i_star
 yubune yubune i_hit,yukasa yubune i_water,flood sen i_water,nagare f_yukata i_water,dive yubune i_toss,shishi shishi i_hit,onta onta egg,takkyu takkyu tama2,karaoke karaoke i_hit,ondo karaoke i_bite,massage massage i_hit,milk gyunyu i_rub,oke f_yukata oke,makura makura i_toss,makurab f_me makura,saru f_saru i_toss,zen zen i_hit,tanuki tanuki i_hit,geyser geyser i_star
 panel panel i_hit,belt panel i_wind,boso panel i_boom,loopc f_sara suit,loopm kanchi suit,meloop f_me suit,suit suito i_hit,suitc suit i_toss,kanchi kanchi i_hit,hone hone xray,hakari hakari i_hit,kinai kinai i_hit,mokei mokei i_hit,engine engine i_wind,pants f_kanko pants,pantsb pants i_bite,bosshu f_hoan i_toss,hiko hiko i_star
+muju sosa i_wind,dosun sosa i_boom,gmax sosa i_star,ana ana i_boom,sui ana i_wind,fusagu tape sanso,fusaguc tape f_uchu,ucme f_me ana,sanso sanso i_wind,pouch pouch i_hit,ueki ueki2 i_hit,uekib ueki2 f_hakase,antena antena i_hit,robarm robarm i_toss,utoi utoi i_water,helmc f_uchu helm,tsuki tsuki i_toss,tsukib tsuki i_bite,inseki tsuki i_star
 roar i_roar,roarc f_ol i_roar,talk mam0 i_roar,wear i_wear,beam microwave i_wear,copter fan i_wear,kata f_baba i_wear,hathana hanabi i_wear,storm i_rain,bolt f_sara i_bolt
 oil fry i_hit,magnet mag i_hit,human mag i_bite,pcust f_rock hanabi,strike f_hai i_boom,bill atm i_money,alarm atm i_bite,laser f_rob i_bolt,short f_rob i_water,pass f_gho i_hit
-o:toilet f_ol i_water,o:cold f_sara i_fire,o:hot f_hai i_water,o:wind fan i_wind,o:high f_baba i_wind,o:boomA f_ali i_boom,o:jobutsu f_gho i_fire,o:charge f_rob i_bolt,o:rich f_ric i_star,o:keiko f_riki i_hit,o:o_kata f_sara i_rub,o:o_nemui f_tetsu i_star,o:o_meet f_bucho i_roar,o:o_ai f_rob i_water,o:o_deal f_sha i_money,o:rob f_goto i_money,o:y_nagare sen i_star,o:y_omo f_okami i_star,o:y_senaka f_yukata i_rub,o:k_mai f_kanko i_toss,o:k_tobu f_kicho i_wind,o:k_hoan f_hoan i_star,o:k_isogu f_sara i_clock`.split(/[,\n]/).map(s => { const [k, ...v] = s.trim().split(' '); return [k[1] === ':' ? k : 'c:' + k, v]; }));
+o:toilet f_ol i_water,o:cold f_sara i_fire,o:hot f_hai i_water,o:wind fan i_wind,o:high f_baba i_wind,o:boomA f_ali i_boom,o:jobutsu f_gho i_fire,o:charge f_rob i_bolt,o:rich f_ric i_star,o:keiko f_riki i_hit,o:o_kata f_sara i_rub,o:o_nemui f_tetsu i_star,o:o_meet f_bucho i_roar,o:o_ai f_rob i_water,o:o_deal f_sha i_money,o:rob f_goto i_money,o:y_nagare sen i_star,o:y_omo f_okami i_star,o:y_senaka f_yukata i_rub,o:k_mai f_kanko i_toss,o:k_tobu f_kicho i_wind,o:k_hoan f_hoan i_star,o:k_isogu f_sara i_clock,o:u_ochi sosa i_boom,o:u_soto ana i_wind,o:u_ana tape i_toss,o:u_ijo f_sencho i_star,o:u_kaeru f_uchu i_toss,o:u_jikken f_hakase i_hit`.split(/[,\n]/).map(s => { const [k, ...v] = s.trim().split(' '); return [k[1] === ':' ? k : 'c:' + k, v]; }));
 function zPic(k) { if (ZPIC[k]) return ZPIC[k]; const o = ORDER[k.slice(2)], it = o.ic || o.need[0] || (o.any || [])[0]; return o.who ? ['f_' + o.who, it] : [it]; }
 function zImg(k) { const e = document.createElement('div'); e.className = 'pic'; zPic(k).forEach(n => { const i = document.createElement('img'); i.loading = 'lazy'; i.alt = ''; i.src = `img/${n}.webp`; e.append(i); }); return e; }
 const zName = k => k[0] === 'c' ? CRIME[k.slice(2)][0] : ORDER[k.slice(2)].ok;
-const ZSEC = [['smash', '基本のやらかし', 'i_hit'], ['gbreath', '客と店の珍事件', 'i_star'], ['fish', 'スーパーの事件', 'i_super'], ['key', 'オフィスの事件', 'i_office'], ['yubune', '温泉旅館の事件', 'i_ryokan'], ['panel', '空港の事件', 'i_airport'], ['roar', '吠える・かぶる', 'i_roar'], ['oil', '機械と特別な客', 'i_bolt']];
+const ZSEC = [['smash', '基本のやらかし', 'i_hit'], ['gbreath', '客と店の珍事件', 'i_star'], ['fish', 'スーパーの事件', 'i_super'], ['key', 'オフィスの事件', 'i_office'], ['yubune', '温泉旅館の事件', 'i_ryokan'], ['panel', '空港の事件', 'i_airport'], ['muju', '宇宙の事件', 'i_space'], ['roar', '吠える・かぶる', 'i_roar'], ['oil', '機械と特別な客', 'i_bolt']];
 // 図鑑の「目撃者の声」
 const ZVOICE = {
   smash: '店長「叩けば直るのは昭和まで」',
@@ -505,6 +532,25 @@ const ZVOICE = {
   pantsb: '持ち主「返さなくていいです」',
   bosshu: '検査員「お預かりします。永久に」',
   hiko: '機長「近道をしました」',
+  muju: '客「3キロやせた。いや、全部」',
+  dosun: '船内放送「重力が再開しました」',
+  gmax: 'メーカー「戻しすぎです」',
+  ana: '保険会社「宇宙は対象外です」',
+  sui: '管理人「外に出た物は、外の物です」',
+  fusagu: '整備士「商品で直さないでください」',
+  fusaguc: '客「背中が寒い。宇宙が寒い」',
+  ucme: '地上「船長が窓の外にいます」',
+  sanso: '整備士「吸う物です。乗る物ではなく」',
+  pouch: '栄養士「散らばっても栄養は同じです」',
+  ueki: '博士「予定では3年後でした」',
+  uekib: '植物「……」',
+  antena: '相手「どちらの星ですか」',
+  robarm: 'アーム「作業完了」',
+  utoi: '説明書「逆流はしません」',
+  helmc: '客「安全だ。何も見えないが」',
+  tsuki: '天文学者「今夜は近いですね」',
+  tsukib: '月「欠けました」',
+  inseki: '隕石「営業中ですか」',
   roar: '客「呼び出しベルはあるのに」',
   roarc: '客「セールより速く走った」',
   talk: '原始人とマンモス、1万年ぶりの会話',
@@ -536,7 +582,8 @@ const NEWS = { 0: ['研修中の店員がいます。離れてください', '�
   7: ['本日開店。返品はおことわり', 'お肉を店員に見せないでください'], 8: ['冷凍マグロ入荷。店長も冷凍中', '掃除ロボに話しかけないでください'], 9: ['大感謝祭。何に感謝かは不明', '迷子の店員を預かっています'],
   10: ['原始人を部長に起用。理由は非公表', '名刺、また食べられる', '社内に肉のにおい。総務が調査'], 11: ['残業ゼロ達成。数える人も帰宅', 'シュレッダー、過労を訴える', '自販機、あたりしか出ない'], 12: ['本日決算。数字は誰も読めない', 'AI社員、有給を申請', '本社ビル、傾いているとの声'],
   13: ['番頭に原始人。のれんを噛む', '源泉かけ流し。床にも', '湯かさにご注意ください'], 14: ['卓球大会。球は全部なくしました', 'たぬきの数が合いません', 'サルのお客様にはお返しできません'], 15: ['大宴会場は、まだあります', '湯の栓を触らないでください', '建物に湯疲れが見られます'],
-  16: ['空港長に原始人。飛行機は初めて', 'お荷物は、いつか出てきます', 'ベルトに乗らないでください'], 17: ['搭乗口は走って逃げました', '保安検査中。全員怪しい', '迷子のお知らせです。空港長が迷子です'], 18: ['本日は全便欠航。理由は店内', 'エンジンを館内に置かないでください', '滑走路に傾きが見られます'] };
+  16: ['空港長に原始人。飛行機は初めて', 'お荷物は、いつか出てきます', 'ベルトに乗らないでください'], 17: ['搭乗口は走って逃げました', '保安検査中。全員怪しい', '迷子のお知らせです。空港長が迷子です'], 18: ['本日は全便欠航。理由は店内', 'エンジンを館内に置かないでください', '滑走路に傾きが見られます'],
+  19: ['新船長は原始人。火は禁止です', '重力は順次、復旧します', '落とし物は、浮いています'], 20: ['壁の穴に近づかないでください', '酸素は無料。窓は開きません', '隕石の持ち込みはご遠慮ください'], 21: ['地球への帰還は、全員同時です', '着陸の予定は、落ちてから決めます', '床の向きが変わる場合があります'] };
 let news = null, newsN = 0, kusuT = 0; function say(s, big) { if (news && news.hot && !(big && !news.big) && news.x > 300 - news.s.length * 25) return; news = { s, big, hot: 1, x: calm ? 10 : 300 }; }
 function crime(k, x, y) {
   if (!run || (D0().mode !== 'kabu' && !fin && !line.some(c => c.st !== 'leave'))) return; idleT = 0; if (les) les.idle = 0; const n = seen[k] = (seen[k] || 0) + 1; if (n > 3) return;
@@ -555,7 +602,7 @@ function pop(s, x, y, c = '#fff', z = 40, sub) {
 function hint(s) { const h = $('hint'); if (s) h.textContent = s; h.style.opacity = s ? 1 : 0; }
 
 /* ---------- 連鎖: 間を空けずにやらかすと伸びる ---------- */
-const chWait = n => Math.max(.75, 2 - n * .06), CHYEN = [45, 85, 105, 95, 95], // 伸びるほど受付時間が短くなる
+const chWait = n => Math.max(.75, 2 - n * .06), CHYEN = [45, 85, 105, 95, 95, 95], // 伸びるほど受付時間が短くなる
   CHMSG = { 8: 'いい流れ', 15: '止まらない', 22: '誰か止めて', 30: '災害', 40: '伝説' };
 let chN = 0, chT = 0;
 function chainAdd(x, y) {
@@ -572,7 +619,8 @@ const OD = [ // [給料, 連鎖, やらかし, その言い方]
   [180000, 24, 'crid', 'カートをこすって乗る'], [230000, 28, 'curl', '冷凍マグロを叩く'], [250000, 32, 'seed', 'スイカを噛む'],
   [130000, 25, 'selfok', 'ハンコを噛む'], [180000, 28, 'suck', 'シュレッダーを噛む'], [240000, 32, 'kinko', '金庫を叩いて開ける'],
   [150000, 25, 'oke', '湯おけを客に投げる'], [220000, 28, 'tanuki', 'たぬきの置物を叩く'], [240000, 32, 'flood', '湯をあふれさせる'],
-  [150000, 25, 'suitc', 'スーツケースを客に投げる'], [200000, 28, 'mokei', '飛行機の模型を叩く'], [240000, 32, 'boso', 'ベルトを暴走させる']];
+  [150000, 25, 'suitc', 'スーツケースを客に投げる'], [200000, 28, 'mokei', '飛行機の模型を叩く'], [240000, 32, 'boso', 'ベルトを暴走させる'],
+  [150000, 25, 'dosun', '浮かせてから全部落とす'], [200000, 28, 'fusagu', '壁の穴を物でふさぐ'], [240000, 32, 'gmax', '限界まで浮かせる']];
 let ODG = {}, odT = 0, odRun = 0; try { ODG = JSON.parse(localStorage.getItem('genshi-odai')) || {}; } catch { }
 const odHas = (d, i) => (ODG[d] || 0) >> i & 1, odSum = () => OD.reduce((s, _, d) => s + odHas(d, 0) + odHas(d, 1) + odHas(d, 2), 0);
 const odText = (d, i) => i === 0 ? `${yen(OD[d][0])}かせぐ` : i === 1 ? `${OD[d][1]}連鎖する` : OD[d][3];
@@ -594,7 +642,7 @@ function seeded(n, f) { // f の間だけ、乱数を n で決まる並びにす
   const old = Math.random; let a = Math.imul(n, 2654435761) | 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = old; }
 }
 const makeToday = no => seeded(no * 7919, () => {
-  const p = (no < 5 ? [0, 1, 0, 2][no % 4] : no < 7 ? [0, 1, 0, 2, 0, 3][no % 6] : [0, 1, 0, 2, 0, 3, 0, 4][no % 8]), base = pick([[1, 2, 3, 4, 5], [7, 8], [10, 11], [13, 14], [16, 17]][p]), all = k => [...new Set(DAYS.filter((_, i) => inPl(i) === p).flatMap(d => d[k] || []))], any = k => pick(DAYS.filter((d, i) => inPl(i) === p && !d.rand))[k];
+  const p = (no < 5 ? [0, 1, 0, 2][no % 4] : no < 7 ? [0, 1, 0, 2, 0, 3][no % 6] : no < 9 ? [0, 1, 0, 2, 0, 3, 0, 4][no % 8] : [0, 1, 0, 2, 0, 3, 0, 4, 0, 5][no % 10]), base = pick([[1, 2, 3, 4, 5], [7, 8], [10, 11], [13, 14], [16, 17], [19, 20]][p]), all = k => [...new Set(DAYS.filter((_, i) => inPl(i) === p).flatMap(d => d[k] || []))], any = k => pick(DAYS.filter((d, i) => inPl(i) === p && !d.rand))[k];
   const D = { ...DAYS[base], no, base, n: '今日の勤務', fx: pick([0, 1, 2, 3, 4]), feat: all('feat'), ev: shuf(all('ev')).slice(0, 2 + (rnd() < .5 ? 1 : 0)) };
   if (p === 0) Object.assign(D, { low: ['microwave', ...shuf(['oden', 'coffee', 'steam', 'fry', 'soft', 'kuji']).slice(0, 2), 'register'], up: ['bento', ...shuf(['bana', 'kara', 'ener', 'mag', 'cola']).slice(0, 3), 'hanabi'], fl: [...shuf(['copier', 'freezer', 'fan', 'gacha', 'atm']).slice(0, 2), pick(['ext', 'heli'])] });
   else if (p === 1) Object.assign(D, { low: [...shuf(['sakana', 'yasai', 'shoku']).slice(0, 2), 'tama', 'register'], up: any('up'), fl: any('fl'), robo: rnd() < .5 ? 1 : 0, waves: any('waves') });
@@ -730,6 +778,10 @@ function emit(o, p, dir) { if (fin && fin.fall) return;
   if (o.kind === 'takkyu') { for (let i = 0; i < 4 + 2 * p; i++) go(spawn('tama2', x + rnd(-80, 80), top - 4), 20, 15); crime('takkyu', x, top - 50); for (let i = 0; i < 4; i++) later(i * .07, () => sfx.ping(x)); }
   if (o.kind === 'karaoke') { for (let i = 0; i < 3; i++) later(i * .13, () => waves.push({ x, y: y - 20, r: 30, max: 230 + 40 * p, c: ['255,120,190', '255,220,90', '130,210,255'][i] })); sfx.uta(x); pop(pick(['ウホホ〜♪', 'ウ〜ホ〜♪', 'ホゲ〜♪']), x, top - 90, '#ffd0ea', 46); crime('karaoke', x, top - 40); scare(x, y, 700); for (const q of objs) if (q !== o && q !== me.hold && q.d.bit) Body.setVelocity(q.b, { x: q.b.velocity.x + rnd(-3, 3), y: -rnd(4, 10) }); { const c = line.find(c => c.id === 'y_kara' && c.st !== 'enter' && !c.won); if (c && !(c.kk = (c.kk || 0) + 1, c.kk > 1)) { c.nag = t + 1.4; c.nagS = '二番もお願い'; } else goal('y_kara'); } }
   if (o.kind === 'massage') { quake(2 + p); sfx.wind(x); const c = line.filter(c => c.who !== 'gho' && !['leave', 'held', 'enter'].includes(c.st) && Math.abs(c.b.position.x - x) < 380).sort((a, b) => Math.abs(a.b.position.x - x) - Math.abs(b.b.position.x - x))[0]; if (c) { const q = c.b.position; c.rubbed = 1; pop('ブルブルブル', q.x, q.y - 60, '#fff3b0', 48); knock(c, (Math.sign(q.x - x) || 1) * 5, -15); crime('massage', q.x, q.y - 190); } }
+  if (o.kind === 'sosa') { ucToggle(); for (let i = 0; i < 12; i++) P(x + rnd(-40, 40), top + 30, rnd(-5, 5), -rnd(2, 8), 'spark', .6, 5); }
+  if (o.kind === 'antena') { sfx.tushin(x); for (let i = 0; i < 3; i++) later(i * .16, () => waves.push({ x, y: top + 20, r: 20, max: 200 + 60 * p, c: '150,255,200' })); crime('antena', x, top - 40); pop(pick(['モシモシ', 'ウホ？', 'ピポパ']), x, top - 80, '#b8ffd8', 46); goal('u_tsushin'); goal('u_ali'); if (t > (o.giT || 0)) { o.giT = t + 6; later(1, () => { if (!run || (fin && fin.fall)) return; const k = pick(['bana', 'tsuki', 'cola', 'ener']), X0 = rnd(250, 600); if (objs.filter(q => q.kind === k).length < 3) { pop('差し入れ', X0, 230, '#b8ffd8', 42); spawn(k, X0, 200, { x: rnd(-2, 2), y: 5 }).cool = t + .5; } }); } }
+  if (o.kind === 'robarm') { sfx.clang(x); sfx.boing(x); const c = line.filter(c => c.who !== 'gho' && !['leave', 'held', 'enter'].includes(c.st)).sort((a, b) => Math.abs(a.b.position.x - x) - Math.abs(b.b.position.x - x))[0]; if (c) { const q = c.b.position, k = Math.sign(q.x - x) || 1; o.reach = t + .5; o.rx = q.x; o.ry = q.y; pop('ガシッ', q.x, q.y - 60, '#ffb46a', 54); knock(c, -k * rnd(5, 11), -rnd(14, 19)); c.ko++; crime('robarm', q.x, q.y - 190); if (c.id === 'u_arm' && !c.won) on(c, () => done()); } }
+  if (o.kind === 'utoi') { for (let i = 0; i < 24 * p; i++) P(x, top + 30, dir * rnd(1, 17), -rnd(3, 14), 'mizu', 1.8, rnd(7, 13)); crime('utoi', x, top - 40); sfx.flush(); sfx.splash(); slick.push({ x: x + dir * 170, w: 120, t: 9, c: '120,200,245' }); }
   if (o.kind === 'panel') { kb.dir *= -1; kuAdd(10); sfx.belt(x); pop('逆回転', x, top - 40, '#ffe66b', 48); crime('panel', x, top - 60); goal('k_gyaku'); for (let i = 0; i < 10; i++) P(x + rnd(-40, 40), top, rnd(-5, 5), -rnd(3, 9), 'spark', .5, 5); }
   if (o.kind === 'xray') { sfx.magnet(); waves.push({ x, y, r: 30, max: 420, c: '110,230,255' }); flash = Math.max(flash, .2); for (const c of [...line]) if (!['leave', 'enter'].includes(c.st) && c.who !== 'gho' && Math.abs(c.b.position.x - x) < 640) { c.hone = t + 1.6; c.shock = Math.max(c.shock, 1.6); crime('hone', c.b.position.x, c.b.position.y - 190); if (c.id === 'k_hone' && !c.won) later(.35, () => on(c, () => done())); } }
   if (o.kind === 'kanchi') { sfx.pinpon(x); pop('ピンポーン', x, top - 40, '#ff8a7a', 54); crime('kanchi', x, top - 60); waves.push({ x, y: top, r: 20, max: 300, c: '255,90,80' }); scare(x, y, 700); for (let i = 0; i < 3 + p; i++) go(spawn(i % 3 ? 'coin' : 'key', x + rnd(-50, 50), top + 40), 14, 14); goal('k_kin'); }
@@ -785,7 +837,7 @@ function hush() { // 全部止まる。火も暴走も消え、散らばった�
   SND.tune(null); ev = null; storm = null; cut = null; rockets = []; beams = []; bolts = []; hint(''); if (me.hold) dropHold(); me.cmd = me.next = null; if (['walk', 'act', 'rain'].includes(me.st)) me.st = 'idle'; timers = timers.filter(q => q[0] > t + 1e6);
   for (const o of [...objs]) { if (o.cust) continue; if (['chick', 'neko', 'caps', 'ken'].includes(o.kind)) { kill(o); continue; } o.burn = 0; o.fuse = 0; o.runaway = 0; o.windT = 0; o.lit = 0; o.temp = 20; Body.setVelocity(o.b, { x: o.b.velocity.x * .2, y: Math.max(0, o.b.velocity.y * .2) }); } parts = parts.filter(p => p.k === 'smoke' || p.k === 'steam'); for (const p of parts) p.life = Math.min(p.life, .7); fxs = fxs.filter(f => f.k !== 'boom' && f.k !== 'pow'); pops = []; flash = 0; freeze = slow = 0;
 }
-const FINSAY = { sara: 'お手伝いします', baba: '昔は大工でね', hai: '解体、配達です', rock: 'アンコール！', goto: '金庫はどこだ', riki: 'ドスコイ！', nin: '忍法、解体', ali: 'コレガ ブンカ', gho: 'うらめしい壁', rob: 'カイタイ モード', ric: '建物ごと買うわ', perm: '特売の恨み！', bucho: '経費で落とせ', sha: '私の会社だぞ', tetsu: 'やっと眠れる', ol: '有給の恨み', okami: '畳から参ります', saru: 'ウキッ！', yukata: '湯冷めする前に', kicho: '当機は離陸します', hoan: '通ってよし', kanko: 'まだ迷ってます' };
+const FINSAY = { sara: 'お手伝いします', baba: '昔は大工でね', hai: '解体、配達です', rock: 'アンコール！', goto: '金庫はどこだ', riki: 'ドスコイ！', nin: '忍法、解体', ali: 'コレガ ブンカ', gho: 'うらめしい壁', rob: 'カイタイ モード', ric: '建物ごと買うわ', perm: '特売の恨み！', bucho: '経費で落とせ', sha: '私の会社だぞ', tetsu: 'やっと眠れる', ol: '有給の恨み', okami: '畳から参ります', saru: 'ウキッ！', yukata: '湯冷めする前に', kicho: '当機は離陸します', hoan: '通ってよし', kanko: 'まだ迷ってます', sencho: '船と運命を共にせん', uchu: '訓練どおりです', hakase: 'これも実験だ' };
 const GAPS = [[[855, 255, 78], [300, 730, 76], [40, 255, 74], [-300, 330, 120], [1240, 300, 120]], [[560, 740, 82], [432, 232, 62], [215, 455, 62], [-60, 640, 100], [1130, 620, 110]]];
 function gapAt(i) { // 壁が抜けて夜空が見える
   fin.stage = i + 1; shake = calm ? 0 : 22; flash = Math.max(flash, .25); sfx.slam(); sfx.fall3(); pop(i ? '天井も抜けた' : '壁が抜けた', 470, 330, '#ffe27a', 78); say(i ? '店内放送　本日より露天営業です' : '店内放送　換気がよくなりました', 1);
@@ -800,7 +852,7 @@ function helpStep(dt) { // その日の客が解体を手伝う
   }
 }
 function startFin() { // 最終日。建物を壊しきる
-  SND.tune('fin'); fin = { t: 0, hp: 76, max: 76, crk: omen, fall: 0, seen: 0, stage: 0, gaps: [], help: [], tilt: 0, pool: shuf([...(stats.who || [])]) }; for (const c of [...line]) { c.lost = 1; leave(c); } $('tlab').textContent = '全壊まで'; hint('建物が限界だ！ 壊しきれ！'); pop('ミシッ…', 470, 380, '#fff', 80); sfx.rumble(); seen = {}; log = []; if (D0().mode !== 'kabu') hid = 0; later(3, () => hint('今日の客も手伝いに来る')); later(6, () => hint(''));
+  SND.tune('fin'); fin = { t: 0, hp: 76, max: 76, crk: omen, fall: 0, seen: 0, stage: 0, gaps: [], help: [], tilt: 0, pool: shuf([...(stats.who || [])]) }; for (const c of [...line]) { c.lost = 1; leave(c); } $('tlab').textContent = '全壊まで'; hint(ucOn() ? '地球へ落ちている！ 壊して軽くしろ！' : '建物が限界だ！ 壊しきれ！'); pop('ミシッ…', 470, 380, '#fff', 80); sfx.rumble(); seen = {}; log = []; if (D0().mode !== 'kabu') hid = 0; later(3, () => hint('今日の客も手伝いに来る')); later(6, () => hint(''));
 }
 function finStep(dt) {
   if (!fin.fall) fin.t += dt; helpStep(dt); fin.tilt += (([0, .009, .02][fin.stage] || 0) - fin.tilt) * .06;
@@ -817,10 +869,10 @@ function collapse() {
   SND.tune(null); sfx.fall3(); shake = 34; flash = .5; slow = .5; fin.stage = 0; for (const s of shelves) Composite.remove(eng.world, s); for (const o of objs) if (!o.cust && o !== me.hold) Body.setVelocity(o.b, { x: rnd(-5, 5), y: -rnd(2, 10) }); for (let i = 0; i < 60; i++) P(rnd(0, 940), rnd(300, 940), rnd(-4, 4), rnd(-5, 1), i % 2 ? 'steam' : 'smoke', rnd(1.5, 3), rnd(30, 60)); for (let i = 0; i < 6; i++) later(i * .22, () => chunks(rnd(0, 940), rnd(-100, 300), 6, 10, [FX.conc, FX.conc2, FX.wood, FX.wood2])); crime('wreck', 470, 420); later(2.2, () => { cut = { t: 0, s: '……' }; }); me.wantDance = 0;
 }
 // 全壊のあと。がれきの真ん中で、みんなで焚き火
-const CAMP = [['修理代は\n給料から', '店は無くなった。肉は焼けた。'], ['クビに\nする店が\nもう無い', '売り場は空になった。空も見えるようになった。'], ['明日も\n9時から\nここで', '本社は無くなった。今日は全員、定時で帰れる。'], ['全室\n露天風呂に\nなったね', '旅館は無くなった。湯だけは、まだ温かい。'], ['全便\n欠航に\nなったね', '空港は無くなった。空は、まだある。']];
+const CAMP = [['修理代は\n給料から', '店は無くなった。肉は焼けた。'], ['クビに\nする店が\nもう無い', '売り場は空になった。空も見えるようになった。'], ['明日も\n9時から\nここで', '本社は無くなった。今日は全員、定時で帰れる。'], ['全室\n露天風呂に\nなったね', '旅館は無くなった。湯だけは、まだ温かい。'], ['全便\n欠航に\nなったね', '空港は無くなった。空は、まだある。'], ['おかえり\nここ、最初の\n店の跡地', '宇宙から帰ってきた。出勤場所は、ここだった。']];
 function startCamp() {
   if (me.hold) dropHold(); if (me.hat) offHat(); me.hold = me.hat = null; for (const o of [...objs]) if (!o.cust) kill(o); parts = parts.filter(p => p.k !== 'fire'); fxs = []; slick = []; bolts = []; storm = null; ev = null; beams = []; rockets = [];
-  fin.camp = .001; fin.dawn = 0; for (let i = 0; i < 46; i++) P(rnd(-60, 1000), rnd(560, 940), rnd(-3, 3), rnd(-3, 0), i % 2 ? 'steam' : 'smoke', rnd(1, 2), rnd(40, 70)); SND.tune('ending'); SND.bed('fireL', true); setWild(0);
+  fin.camp = .001; fin.dawn = 0; if (ucOn()) { sfx.boom(); sfx.dosun(); shake = calm ? 0 : 34; flash = .9; pop('ドスーーン', 470, 420, '#fff', 100); } for (let i = 0; i < 46; i++) P(rnd(-60, 1000), rnd(560, 940), rnd(-3, 3), rnd(-3, 0), i % 2 ? 'steam' : 'smoke', rnd(1, 2), rnd(40, 70)); SND.tune('ending'); SND.bed('fireL', true); setWild(0);
   const L = fin.help; for (const w of [...fin.pool, 'sara', 'baba', 'hai', 'rock', 'riki', 'goto']) if (L.length < 5 && !L.some(c => c.who === w)) L.push(mkHelp(w)); L.length = Math.min(L.length, 5); [115, 225, 725, 820, 905].forEach((x, i) => { const c = L[i]; if (!c) return; c.hx = c.b.position.x = x; c.b.position.y = FLOOR - 140; c.b.angle = 0; c.st = 'wait'; c.wt = 9; c.face = 0; c.pat = 30; c.look = [540, 800, t + 99]; });
   $('tlab').textContent = '全壊'; document.body.classList.add('camp'); later(1.3, () => { mgr = { t: 0, s: CAMP[inPl(day)][0] }; }); later(4.3, () => { if (run) hint(CAMP[inPl(day)][1]); }); later(6, () => { if (run) say2(); });
 }
@@ -831,6 +883,7 @@ function campStep(dt) {
 }
 const campEnd = () => { SND.bed('fireL', false); hint(''); end(); };
 function sky(g, d) { // 夜空。d が1に近づくと夜明け
+  if (ucOn() && fin && !fin.camp) { ucSky(g); return; }
   const mix = (a, b) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * d)).join() + ')', q = g.createLinearGradient(0, -400, 0, 940); q.addColorStop(0, mix([11, 18, 56], [92, 150, 214])); q.addColorStop(.7, mix([74, 74, 134], [255, 196, 140])); q.addColorStop(1, mix([201, 113, 138], [255, 232, 160])); g.fillStyle = q; g.fillRect(-2600, -900, 6200, 2100);
   g.globalAlpha = 1 - d; g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { const r = calm ? 4 : 3 + Math.sin(t * 2 + i * 1.9) * 1.6; g.fillRect(-1500 + i * 397 % 4000, -500 + i * 211 % 1000, r, r); } if (!calm && fin.camp > 1.2 && fin.camp < 2) { const u = (fin.camp - 1.2) / .8; g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.globalAlpha = Math.sin(u * Math.PI); g.beginPath(); g.moveTo(180 + u * 420, 60 + u * 150); g.lineTo(90 + u * 420, 28 + u * 150); g.stroke(); }
   g.globalAlpha = 1 - d; g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(760, 120 + d * 160, 66, 0, 7); g.fill(); g.globalAlpha = 1; if (d > 0) { const y = 960 - d * 270; g.globalAlpha = d; g.drawImage(blob('255,236,170'), 470 - 520, y - 520, 1040, 1040); g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(470, y, 105, 0, 7); g.fill(); g.globalAlpha = 1; }
@@ -842,7 +895,7 @@ function gaps(g) { // 抜けた壁
 function drawCrk(g) { const L = fin ? fin.crk : omen; if (!L.length) return; g.lineJoin = 'round'; for (const [c, w, d] of [['rgba(255,255,255,.4)', 3, 2.5], ['rgba(25,18,20,.82)', 4.5, 0]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const p of L) p.forEach((q, i) => i ? g.lineTo(q[0] + d, q[1] + d) : g.moveTo(q[0] + d, q[1] + d)); g.stroke(); } }
 function campDraw(g, wide) { // 焚き火の場面。がれき、客、火、原始人
   const im = (n, x, y, w, f) => { const I = IMG[n]; if (!I || !I.width) return; const h1 = w * I.height / I.width; g.save(); g.translate(x, y); if (f) g.scale(-1, 1); g.drawImage(I, -w / 2, -h1, w, h1); g.restore(); };
-  if (wide) for (const x of [-420, 1360]) { im('rub_a', x, FLOOR - 6, 620, x < 0); im('rub_b', x * 1.02 + (x < 0 ? -420 : 420), FLOOR, 520, x > 0); } im('rub_b', 60, FLOOR - 18, 430); im('rub_a', 850, FLOOR - 20, 520, 1); im('rub_a', 430, FLOOR - 34, 380);
+  if (wide) for (const x of [-420, 1360]) { im('rub_a', x, FLOOR - 6, 620, x < 0); im('rub_b', x * 1.02 + (x < 0 ? -420 : 420), FLOOR, 520, x > 0); } im('rub_b', 60, FLOOR - 18, 430); if (ucOn()) im('capsule', 800, FLOOR - 26, 560, 1); else im('rub_a', 850, FLOOR - 20, 520, 1); im('rub_a', 430, FLOOR - 34, 380);
   for (const c of fin.help) drawCust(g, c); const f = calm ? 1 : 1 + Math.sin(t * 11) * .05 + Math.sin(t * 17) * .04; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 * (1 - fin.dawn * .5); g.drawImage(blob('255,140,50'), 548 - 330 * f, FLOOR - 80 - 330 * f, 660 * f, 660 * f); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   shadow(g, 350, 120); im('me_sit', 432, FLOOR + 14, 330); im('campf', 548, FLOOR + 20, 150); const c0 = IMG.chick; if (c0 && c0.width) { const b = calm ? 0 : Math.abs(Math.sin(t * 3)) * 7; g.drawImage(c0, 634, FLOOR - 66 - b, 65, 80); }
 }
@@ -901,17 +954,17 @@ function chickStep(o, dt) { // ひよこは気ままに歩く
   if (b.velocity.y > 3) Body.setVelocity(b, { x: b.velocity.x, y: 3 }); o.temp = 20; o.burn = 0;
 }
 let booted = 0;
-const EVN = { hiko: 'キーーーン', geyser: 'ゴゴゴゴ…', hat: 'ドサドサドサ…', neko: 'ニャー', carts: 'ガラガラガラ…', crash: '大暴落', mam: 'ドドドドド…', dark: 'ブツンッ', quake: 'グラグラ…' };
+const EVN = { inseki: 'ゴゴゴゴ', hiko: 'キーーーン', geyser: 'ゴゴゴゴ…', hat: 'ドサドサドサ…', neko: 'ニャー', carts: 'ガラガラガラ…', crash: '大暴落', mam: 'ドドドドド…', dark: 'ブツンッ', quake: 'グラグラ…' };
 function startEv(k) {
-  ev = { k, t: 0 }; hint({ hiko: '飛行機が近い。近すぎる！', geyser: '床の下で何かがわいている！', hat: '店長が発注を間違えた！', neko: '野良猫が入ってきた', carts: 'カートの大群だ！', crash: '株価が大暴落！ 今のやらかしは2倍', mam: '何か大きいのが来る！', dark: '停電だ！ 火をつければ明るい', quake: '地震だ！' }[k]); later(2.6, () => hint('')); pop(EVN[k], 560, 300, '#fff', 64);
-  if (k === 'geyser') { ev.x = pick([300, 440, 580]); sfx.rumble(); say('館内放送　床から湯が出ます。仕様です', 1); } if (k === 'hiko') { ev.x = 1950; sfx.jet(); say('館内放送　飛行機が館内を通ります', 1); } if (k === 'mam') { ev.x = 1650; ev.wait = 1.2; sfx.rumble(); } if (k === 'dark') sfx.off(); if (k === 'hat') { ev.n = 0; sfx.roll(); say('店内放送　発注の0が1つ多かったです', 1); later(1.6, () => { if (run) { mgr = { t: 0, s: '0を1つ\n多く押した' }; sfx.drop(); } }); } if (k === 'neko') { for (const q of objs.filter(q => q.kind === 'neko' && q !== me.hold && q !== me.hat)) kill(q); const o = spawn('neko', 870, FLOOR - 4, { x: -6, y: -7 }); o.dir = -1; o.walk = 1.6; o.actT = 1.8; o.life = 19; sfx.door(); sfx.nya(); crime('neko', 780, 640); say('店内放送　猫が店内にいます。触ると損です', 1); } if (k === 'crash') { ev.lo = ev.h0 = hid; sfx.alarm(); say('速報　株価が大暴落', 1); } if (k === 'carts') { ev.n = 0; sfx.roll(); } if (k === 'quake') sfx.rumble();
+  ev = { k, t: 0 }; hint({ inseki: '隕石が来る！ 壁から離れろ', hiko: '飛行機が近い。近すぎる！', geyser: '床の下で何かがわいている！', hat: '店長が発注を間違えた！', neko: '野良猫が入ってきた', carts: 'カートの大群だ！', crash: '株価が大暴落！ 今のやらかしは2倍', mam: '何か大きいのが来る！', dark: '停電だ！ 火をつければ明るい', quake: '地震だ！' }[k]); later(2.6, () => hint('')); pop(EVN[k], 560, 300, '#fff', 64);
+  if (k === 'geyser') { ev.x = pick([300, 440, 580]); sfx.rumble(); say('館内放送　床から湯が出ます。仕様です', 1); } if (k === 'inseki') { sfx.rumble(); sfx.alarm(); say('船内放送　隕石が当たります。いま', 1); } if (k === 'hiko') { ev.x = 1950; sfx.jet(); say('館内放送　飛行機が館内を通ります', 1); } if (k === 'mam') { ev.x = 1650; ev.wait = 1.2; sfx.rumble(); } if (k === 'dark') sfx.off(); if (k === 'hat') { ev.n = 0; sfx.roll(); say('店内放送　発注の0が1つ多かったです', 1); later(1.6, () => { if (run) { mgr = { t: 0, s: '0を1つ\n多く押した' }; sfx.drop(); } }); } if (k === 'neko') { for (const q of objs.filter(q => q.kind === 'neko' && q !== me.hold && q !== me.hat)) kill(q); const o = spawn('neko', 870, FLOOR - 4, { x: -6, y: -7 }); o.dir = -1; o.walk = 1.6; o.actT = 1.8; o.life = 19; sfx.door(); sfx.nya(); crime('neko', 780, 640); say('店内放送　猫が店内にいます。触ると損です', 1); } if (k === 'crash') { ev.lo = ev.h0 = hid; sfx.alarm(); say('速報　株価が大暴落', 1); } if (k === 'carts') { ev.n = 0; sfx.roll(); } if (k === 'quake') sfx.rumble();
 }
 function evStep(dt) {
   if (ev && ev.k === 'spr') { ev.t += dt; for (let i = 0; i < 4; i++) P(rnd(0, 940), 190, rnd(-1, 1), rnd(4, 9), 'mizu', 1.9, rnd(6, 10));  if (ev.t > 4) ev = null; return; }
   if (evs.length && !les && clock < evs[0][0] && !ev && cust && !cust.won && cust.st === 'wait') startEv(evs.shift()[1]); if (!ev) return; ev.t += dt;
   if (ev.k === 'dark' && ev.t > 11) { ev = null; sfx.ding(); }
   else if (ev.k === 'crash') { if ((ev.t * 2 | 0) !== ((ev.t - dt) * 2 | 0) && hid > 1) { hid--; setHid(); } ev.lo = Math.min(ev.lo, hid); if (hid >= ev.lo + 12 && !ev.up) { ev.up = 1; later(.3, () => crime('vrec', 700, 380)); say('速報　株価がV字回復。理由は不明', 1); } if (ev.t > 11) ev = null; }
-  else if (ev.k === 'geyser') geyserStep(dt); else if (ev.k === 'hiko') hikoStep(dt);
+  else if (ev.k === 'geyser') geyserStep(dt); else if (ev.k === 'hiko') hikoStep(dt); else if (ev.k === 'inseki') insekiStep();
   else if (ev.k === 'neko') { if (ev.t > 3) ev = null; }
   else if (ev.k === 'hat') { if (ev.n < 9 && ev.t > .8 + ev.n * .33) { spawn('dan', rnd(90, 800), -90, { x: rnd(-2, 2), y: 4 }).cool = t + .3; if (!ev.n++) crime('hat', 470, 300); } if (ev.t > 6) { for (const o of objs.filter(o => o.kind === 'dan' && o !== me.hold && o !== me.hat)) unbox(o); ev = null; } }
   else if (ev.k === 'carts') { // 棚や床の品には引っかからず、客だけをはねる
@@ -1049,6 +1102,91 @@ function kuFront(g) { // 床の両端のゲート。物より手前に描いて�
 function kuSora(g) { // 窓の外を飛行機が横切る
   const I = IMG.hiko; if (!I || !I.width) return; g.save(); g.beginPath(); g.rect(-550, 303, 490, 400); g.rect(1052, 303, 398, 400); g.clip(); for (let i = 0; i < 2; i++) { const u = (t * (.03 + i * .017) + i * .43) % 1, x = 1650 - u * 2450, y = 430 + i * 130 - u * 120; g.globalAlpha = .95; g.drawImage(I, x, y, 116 - i * 34, 80 - i * 23); g.globalAlpha = .5; g.fillStyle = '#fff'; g.fillRect(x + 118 - i * 34, y + 40 - i * 12, 130, 3); } g.restore(); g.globalAlpha = 1;
 }
+/* ---------- 宇宙ステーション: 重力と、壁の穴 ---------- */
+// 機械を叩くたびに重力が切れたり戻ったりする。長く浮かせるほど給料が上がり、限界まで浮かせると重力が戻りすぎる
+// 爆発や隕石で壁に穴があくと、何でも吸い出される。大きい物か客が詰まると止まり、しばらくするとテープでふさがる
+const newZg = () => ({ on: 0, h: 0, heavy: 0, cool: 0, n: 0, land: 0, dropT: -9, hole: null, hcd: 0, tape: [], out: [], look: 0 });
+let zg = newZg(); const HOLES = [[712, 435], [615, 205], [470, 735], [240, 455]], gBase = () => twist() === 1 ? .5 : 1.35;
+const ucMul = () => zg.heavy > 0 ? 2 : 1 + Math.round(clamp(zg.h / 100, 0, 1) * 10) / 10;
+const ucSoft = o => { if (!ucOn() || t > zg.dropT + 1.6) return 0; if (o.ucT > t) return 1; o.ucT = t + 3; return o.d.m && rnd() < .5 ? 1 : 0; }; // まとめて落ちた時は、1つにつき1回だけ痛む
+const ucFree = c => !['leave', 'enter', 'held', 'plug', 'defl'].includes(c.st) && !c.inToilet && c.who !== 'gho';
+function ucToggle() { if (!ucOn() || t < zg.cool || zg.heavy > 0 || (fin && fin.fall)) return; zg.cool = t + .5; zg.n++; if (zg.on) ucDown(); else ucUp(); }
+function ucUp() { // 重力が切れる
+  zg.on = 1; eng.gravity.y = 0; sfx.fuwa(); pop('フワッ', 470, 420, '#d9c8ff', 84); crime('muju', 470, 330); waves.push({ x: 470, y: 640, r: 40, max: 620, c: '190,160,255' });
+  for (const o of objs) { if (o.cust || o === me.hold || o === me.hat || o.b.isStatic) continue; const v = o.b.velocity; Body.setVelocity(o.b, { x: v.x * .5 + rnd(-1.6, 1.6), y: Math.min(v.y, 0) * .5 - rnd(1.6, 4.4) }); Body.setAngularVelocity(o.b, rnd(-.035, .035)); }
+  for (const c of [...line]) if (ucFree(c)) ucLift(c); goal('u_fuwa');
+}
+function ucLift(c) { if (c.st !== 'tumble') { Body.setInertia(c.b, c.I); Body.setVelocity(c.b, { x: rnd(-1, .6), y: -rnd(2, 3.6) }); Body.setAngularVelocity(c.b, rnd(-.02, .02)); } c.st = 'tumble'; c.still = 0; c.shock = Math.max(c.shock, .7); }
+function ucDown(max) { // 重力が戻って、全部落ちる
+  zg.on = 0; zg.dropT = t; zg.land = .34; eng.gravity.y = gBase() * (max ? 2.4 : 1); sfx.whiz(); if (max) { zg.heavy = 2.2; crime('gmax', 470, 330); pop('ズシーーン', 470, 420, '#ff9a7a', 92); say('船内放送　重力を戻しすぎました', 1); }
+  for (const o of objs) { if (o === me.hold || o === me.hat || o.b.isStatic || (o.cust && !ucFree(o))) continue; Body.setVelocity(o.b, { x: o.b.velocity.x * .5, y: max ? 20 : 11 }); }
+}
+function ucHole(x, y, big) { // 壁に穴があく
+  if (!ucOn() || zg.hole || (t < zg.hcd && !big) || fin) return; const [hx, hy] = HOLES.slice().sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0]; zg.tape = zg.tape.filter(q => q[0] !== hx || q[1] !== hy);
+  zg.hole = { x: hx, y: hy, r: 0, t: 0, open: 0, plug: null, pt: 0 }; sfx.slam(); sfx.suu(hx); shake = Math.max(shake, 16); pop('ベリッ', hx - 60, hy - 90, '#fff', 66); crime('ana', clamp(hx, 200, 700), hy - 120); chunks(hx, hy, 8, 12, [FX.metal, FX.shard]); say('船内放送　窓が1つ増えました', 1); goal('u_soto');
+}
+function ucSeal() { const q = zg.hole; if (!q) return; zg.hole = null; zg.hcd = t + 9; zg.tape.push([q.x, q.y, rnd(-.4, .4)]); sfx.paper(q.x); sfx.pon(); pop('ペタッ', q.x, q.y - 40, '#dff6ff', 54); fan(q.x, q.y, 8, 5, 'steam', .6, 20); }
+function holeStep(dt) {
+  const q = zg.hole; if (!q) return; q.t += dt; q.r += (76 - q.r) * .2; const stay = line.some(c => c.id === 'u_ana' && !c.won && c.st !== 'leave');
+  if (q.plug) { // 詰まっている間は、吸い出しが止まる
+    const o = q.plug, b = o.b; if (o.dead || me.hold === o || me.hat === o || (o.cust && o.st !== 'plug')) { q.plug = null; q.skip = o; q.skT = t + 1.5; if (o.cust && o.won) ucSeal(); return; }
+    q.pt += dt; const w = Math.sin(t * 17) * (o.cust ? .1 : .035); Body.setPosition(b, { x: q.x, y: q.y + (o.cust ? 34 : 0) }); Body.setVelocity(b, { x: 0, y: 0 }); Body.setAngularVelocity(b, 0); Body.setAngle(b, (o.cust ? 0 : q.pa) + w); if (o.cust) o.shock = Math.max(o.shock, .3); else o.cool = t + .1;
+    if (q.pt > (o.cust ? 3.2 : 4.5)) { q.plug = null; if (o.cust) { o.st = 'tumble'; o.still = 0; Body.setInertia(b, o.I); } Body.setVelocity(b, { x: q.x > 470 ? -5 : 5, y: -3 }); sfx.pon(); ucSeal(); } return;
+  }
+  q.open += dt; if (rnd() < .5) { const a = rnd(6.28), r = rnd(180, 460); P(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, -Math.cos(a) * r / 20, -Math.sin(a) * r / 20, 'steam', .32, rnd(8, 16)); } if ((q.open * 1.6 | 0) !== ((q.open - dt) * 1.6 | 0)) sfx.suu(q.x);
+  for (const o of [...objs]) {
+    if (o === me.hold || o === me.hat || o === me.cartO || o.b.isStatic || (q.skip === o && t < q.skT) || (o.cust && !ucFree(o))) continue; const b = o.b, p = b.position, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, near = clamp(1 - d / 820, 0, 1); if (!near) continue;
+    if (d < (o.d.bit ? 60 : 74) && q.r > 60) { ucCatch(q, o); if (q.plug) return; continue; }
+    const k = (o.cust ? .95 : o.d.bit ? 1.1 : o.d.m ? .34 : .8) * near * (zg.on ? .6 : 1), v = b.velocity; if (o.cust) { if (d > 520 && !zg.on) continue; if (o.st !== 'tumble') ucLift(o); o.still = 0; } if (d < 300) b.collisionFilter.mask &= ~32; else if (o.ucM) { b.collisionFilter.mask = o.ucM; o.ucM = 0; }
+    Body.setVelocity(b, { x: clamp(v.x * .97 + dx / d * k, -17, 17), y: clamp(v.y * .97 + dy / d * k, -17, 17) });
+  }
+  if (q.open > 3.2 && !q.me && ['idle', 'down'].includes(me.st) && !me.hold && !stay) { q.me = 1; const n = 24; meBlown((q.x - me.x) / n, (q.y + 170 - me.y) / n - .75 * n / 2); pop('アッ', me.x, me.y - 380, '#fff', 64); later(n / 60, () => { if (me.st !== 'blown' || !zg.hole) return; sfx.pon(); sfx.suu(q.x); crime('ucme', q.x, q.y - 120); fan(q.x, q.y, 10, 6, 'steam', .6, 24); me.x = 200; me.y = -900; me.vx = 2; me.vy = 4; later(.9, () => pop('ただいま', 300, 330, '#ffe27a', 50)); }); }
+  if (q.open > (stay ? 99 : 8)) { say('船内放送　穴はテープで直しました', 1); ucSeal(); }
+}
+function ucCatch(q, o) { // 穴に着いた。小さい物は外へ、大きい物と客は詰まる
+  const b = o.b, big = o.cust || Math.max(o.d.w || 0, o.d.h || 0, (o.d.r || 0) * 2) >= 88; b.collisionFilter.mask |= 32;
+  if (!big) { zg.out.push({ k: o.kind, x: rnd(-540, 1440), y: rnd(380, 720), a: rnd(6), v: rnd(6, 16) }); if (zg.out.length > 8) zg.out.shift(); if (!o.d.bit) { pop('スポッ', q.x, q.y - 60, '#dff6ff', 50); sfx.pon(); } crime('sui', q.x, q.y - 110); kill(o); return; }
+  q.plug = o; q.pt = 0; q.pa = Math.round(b.angle / (Math.PI / 2)) * Math.PI / 2 + .12; sfx.bonk(q.x); shake = Math.max(shake, 9); pop('ギュムッ', q.x, q.y - 80, '#ffe27a', 64); if (o.cust) { o.st = 'plug'; o.ko += 2; o.shock = 1.4; crime('fusaguc', clamp(q.x, 200, 700), q.y - 130); } else crime('fusagu', clamp(q.x, 200, 700), q.y - 130);
+  for (const c of [...line]) if (c.id === 'u_ana' && !c.won && c.st !== 'enter') on(c, () => done(o === c ? '穴はふさがった。本人で' : 0));
+}
+function ucStep(dt) {
+  if (!ucOn()) return; const q = zg; if (fin && fin.fall) { if (q.on || q.heavy) { q.on = q.heavy = 0; eng.gravity.y = gBase(); } if (q.hole) { const o = q.hole.plug; if (o && o.cust && o.st === 'plug') o.st = 'tumble'; q.hole = null; } return; }
+  q.look += (q.on - q.look) * .08; const busy = line.some(c => !['leave', 'enter'].includes(c.st));
+  if (q.land > 0 && (q.land -= dt) <= 0) { const n = objs.filter(o => !o.d.bit).length; sfx.dosun(); shake = Math.max(shake, q.heavy > 0 ? 24 : 14); pop('ドスン', 470, 780, '#ffe27a', 82); if (n > 3) crime('dosun', 470, 640); goal('u_ochi'); for (const x of [120, 330, 540, 740]) fan(x, FLOOR - 6, 4, 6, 'steam', .6, 24); if (q.heavy <= 0) q.h *= .55; }
+  if (q.heavy > 0) { shake = Math.max(shake, 3); if ((q.heavy -= dt) <= 0) { q.heavy = q.h = 0; eng.gravity.y = gBase(); q.cool = t + .3; } } else if (q.on) { q.h = Math.min(100, q.h + 8 * dt); if (q.h >= 100 && busy) { q.n++; ucDown(1); } } else q.h = Math.max(0, q.h - 3.5 * dt);
+  if (q.on) for (const o of objs) { // 浮いている間は、ゆっくりただよう
+    const b = o.b, p = b.position, v = b.velocity; if (o === me.hold || o === me.hat || b.isStatic) continue; if (o.cust) { if (o.st === 'leave' || o.st === 'enter') { if (!['fly', 'ufo', 'ascend'].includes(o.how)) Body.setVelocity(b, { x: v.x, y: clamp((FLOOR - 140 - p.y) * .08, -6, 6) }); continue; } if (!ucFree(o)) continue; ucLift(o); }
+    let { x, y } = v; const s = Math.hypot(x, y); if (s > 2.4 && !(o.runaway > 0) && !(o.thrown && s > 7)) { x *= .985; y *= .985; } else if (s < .5) { x += rnd(-.12, .12); y += rnd(-.12, .12); } if (p.y < (o.cust ? 330 : 230)) y += .3; if (p.y > FLOOR - 60 && !o.d.bit) y -= .06; if (p.x > 880) x -= .15; if (p.x < 60) x += .15; Body.setVelocity(b, { x, y });
+  }
+  for (const c of line) if (c.id === 'u_ana' && !c.won && c.st === 'wait' && !q.hole && !(c.anT > t)) { c.anT = t + 6; ucHole(712, 435, 1); } holeStep(dt);
+}
+function uekiGrow(o) { // 実験の植物は、叩くと育ちすぎる
+  if (o.dead) return; const { x, y } = o.b.position; kill(o); sfx.power(); sfx.pon(); fan(x, y, 14, 7, 'conf:#a56be0', 1.1, 9); pop('ニョキッ', x, y - 100, '#d9a8ff', 62); crime('ueki', x, y - 150); const q = spawn('ueki2', clamp(x, 80, 860), y + 50, { x: 0, y: -5 }); q.cool = t + .6; q.gt = t; q.bt = t + 1.2; q.end = t + 13;
+}
+function uekiStep(o, dt) { // 近くの客をかじる。しばらくすると、しおれて元に戻る
+  if (t > o.end && o !== me.hold && o !== me.hat) { const { x, y } = o.b.position; fan(x, y, 12, 5, 'steam', .8, 26); kill(o); if (!objs.some(q => q.kind === 'ueki')) spawn('ueki', x, y).cool = t + .5; return; } if (t > o.bt) { o.bt = t + 2.6; uekiBite(o); }
+}
+function uekiBite(o, hard) { const p = o.b.position, c = line.filter(c => ucFree(c) && Math.hypot(c.b.position.x - p.x, c.b.position.y - p.y) < 290)[0]; if (hard) { sfx.bite(); pop('ガブッ', me.x, me.y - 330, '#d9a8ff', 58); o.sv = .2; crime('uekib', p.x, p.y - 150); meBlown(-(Math.sign(p.x - me.x) || 1) * 7, -10); return; } if (!c) return; const q = c.b.position; sfx.bite(); o.sv = .2; pop('ガブッ', q.x, q.y - 60, '#d9a8ff', 58); c.ko++; crime('uekib', q.x, q.y - 190); knock(c, (Math.sign(q.x - p.x) || 1) * 8, -10); }
+function insekiStep() { const e = ev; shake = Math.max(shake, 5); if (e.t > 1.3 && !e.on) { e.on = 1; if (zg.hole) ucSeal(); ucHole(rnd() < .6 ? 712 : 615, 330, 1); const h1 = zg.hole; flash = Math.max(flash, .5); sfx.boom(); shake = 26; crime('inseki', 520, 330); if (h1 && objs.filter(o => o.kind === 'tsuki').length < 3) { const o = spawn('tsuki', h1.x - 40, h1.y + 40, { x: -13, y: 3 }); h1.skip = o; h1.skT = t + 2.5; o.temp = 90; o.wasThrown = 1; for (let i = 0; i < 14; i++) P(h1.x, h1.y, -rnd(3, 14), rnd(-5, 5), 'fire', .6, rnd(12, 24)); } } if (e.t > 2.4) ev = null; }
+const STARS = Array.from({ length: 90 }, (_, i) => [i * 397 % 4000 - 1500, i * 211 % 1300 - 400, 2 + i % 3, i * 1.9]);
+function stars(g, dx = 0) { g.fillStyle = '#fff'; for (const [x, y, r, a] of STARS) { g.globalAlpha = calm ? .8 : .55 + .45 * Math.sin(t * 1.8 + a); g.fillRect(((x + dx + 1500) % 4000 + 4000) % 4000 - 1500, y, r + 1, r + 1); } g.globalAlpha = 1; }
+function ucSky(g) { // 最終日の空。宇宙から、地球へ落ちていく
+  const u = fin.tiles ? clamp(fin.fall / 3.9, 0, 1) : 0, I = IMG.chikyu; g.fillStyle = '#080c22'; g.fillRect(-2600, -900, 6200, 2100); stars(g); const r = 330 + fin.t * 7 + u * u * 2600, y = 560 + r * .55 + u * 260; if (I && I.width) g.drawImage(I, 470 - r, y - r, r * 2, r * 2);
+  if (u > .25) { const k = (u - .25) / .75; let d = g.createLinearGradient(0, 1000, 0, -300); d.addColorStop(0, `rgba(255,120,40,${.85 * k})`); d.addColorStop(.6, `rgba(255,190,90,${.55 * k})`); d.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = d; g.fillRect(-2600, -900, 6200, 2100); g.strokeStyle = '#fff3c8'; g.lineWidth = 6; g.lineCap = 'round'; g.globalAlpha = .7 * k; g.beginPath(); for (let i = 0; i < 40; i++) { const x = -900 + i * 173 % 2800, y1 = 1000 - ((t * (calm ? .4 : 1.7) + i * .37) % 1) * 1500; g.moveTo(x, y1); g.lineTo(x, y1 + 120 + i % 4 * 50); } g.stroke(); g.globalAlpha = 1; }
+  if (u > .93) { g.fillStyle = `rgba(255,255,255,${(u - .93) / .07})`; g.fillRect(-2600, -900, 6200, 2100); }
+}
+function ucBack(g) { // 壁の穴と、直した跡
+  if (!ucOn() || (fin && fin.tiles)) return; const T = IMG.tape, A = IMG.ana; if (T && T.width) for (const [x, y, a] of zg.tape) { g.save(); g.translate(x, y); g.rotate(a); g.drawImage(T, -100, -100, 200, 200); g.restore(); }
+  if (zg.look > .02) { g.fillStyle = `rgba(120,80,230,${.13 * zg.look})`; g.fillRect(-2600, -900, 6200, 2100); }
+  for (const o of objs) if (o.reach > t) { const k = Math.sin((o.reach - t) / .5 * Math.PI), a = o.b.position, x = a.x + (o.rx - a.x) * k, y = a.y - 60 + (o.ry - a.y + 60) * k; g.lineCap = 'round'; for (const [w, c] of [[24, '#4a4f5c'], [16, '#ff9a3c'], [5, '#ffd9a8']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(a.x, a.y - 60); g.lineTo(x, y); g.stroke(); } } // のびるロボットアーム
+  const q = zg.hole; if (!q) return; const r = q.r; g.save(); g.beginPath(); g.arc(q.x, q.y, r * 1.06, 0, 7); g.clip(); g.fillStyle = '#070a1c'; g.fillRect(q.x - r * 1.2, q.y - r * 1.2, r * 2.4, r * 2.4); g.save(); g.translate(q.x - 470, q.y - 300); stars(g, t * 14); g.restore(); const E = IMG.chikyu; if (E && E.width) g.drawImage(E, q.x - 20, q.y + 10, 130, 130); g.restore(); if (A && A.width) { const w = r * 3.4; g.drawImage(A, q.x - w / 2, q.y - w / 2, w, w); }
+}
+const PANES = [[-550, 294, 149, 141], [-550, 446, 150, 157], [-550, 614, 150, 140], [-550, 765, 151, 128], [-388, 294, 160, 141], [-387, 446, 160, 157], [-387, 614, 160, 139], [-387, 765, 161, 128], [-215, 294, 151, 140], [-215, 446, 151, 157], [-214, 614, 151, 139], [-214, 764, 151, 129], [1051, 294, 145, 141], [1051, 446, 146, 157], [1052, 614, 146, 138], [1053, 764, 145, 129], [1208, 294, 141, 141], [1209, 446, 141, 157], [1210, 614, 141, 139], [1211, 764, 141, 129], [1362, 289, 88, 146], [1362, 446, 88, 157], [1363, 614, 87, 139], [1364, 764, 86, 129]]; // 窓ガラスの位置
+function ucSora(g, d0) { // 左右の窓の外。地球と人工衛星、吸い出された物
+  g.save(); g.beginPath(); for (const q of PANES) g.rect(...q); g.clip(); const E = IMG.chikyu, S = IMG.eisei; if (E && E.width && !d0) { g.save(); g.translate(-330, 800); g.rotate(t * .012); g.drawImage(E, -210, -210, 420, 420); g.restore(); } if (S && S.width) { const x = 1650 - (t * 26) % 2500; g.save(); g.translate(x, 430 + Math.sin(t * .4) * 26); g.rotate(-.2); g.drawImage(S, -80, -43, 160, 87); g.restore(); }
+  for (const o of zg.out) { const I = IMG[o.k], z = SIZE[o.k]; if (!I || !I.width || !z) continue; const x = ((o.x + t * o.v + 700) % 2300 + 2300) % 2300 - 700; g.save(); g.translate(x, o.y); g.rotate(o.a + t * .5); g.drawImage(I, -z[0] * .35, -z[1] * .35, z[0] * .7, z[1] * .7); g.restore(); } g.restore();
+}
+function ucAirlock(g) { let d = g.createLinearGradient(779, 0, 941, 0); d.addColorStop(0, '#6c7288'); d.addColorStop(.5, '#e4e7f0'); d.addColorStop(1, '#6c7288'); g.fillStyle = d; g.fillRect(779, 541, 162, 369); g.save(); g.beginPath(); g.roundRect(800, 575, 120, 270, 56); g.clip(); g.fillStyle = '#080c22'; g.fillRect(779, 541, 162, 369); g.save(); g.translate(700, 480); stars(g); g.restore(); g.restore(); g.strokeStyle = '#ff9a3c'; g.lineWidth = 8; g.beginPath(); g.roundRect(800, 575, 120, 270, 56); g.stroke(); }
 /* ---------- 新しい技 ---------- */
 const BUSY = ['blown', 'down', 'zap', 'wind', 'ride', 'cart', 'lick', 'roar', 'rain'];
 function setWild(v) { wild = clamp(v, 0, 60); const w = $('wild'); w.style.setProperty('--p', wild / 60); const on = wild >= 60; if (on && !w.classList.contains('on')) { w.classList.add('on'); if (run) { sfx.magic(); pop('野生解放', 700, 300, '#ffcf33', 60); } } else if (!on) w.classList.remove('on'); w.disabled = !on; }
@@ -1101,7 +1239,7 @@ function moveSp(m, dt, T) { // 新しい技のからだの動き
   return 0;
 }
 function extras(dt) { // 毎コマの追加処理
-  yuStep(dt); kuStep(dt); stormStep(dt); hatStep(me, dt); chainStep(dt); specStep(dt); for (const c of line) if (c.zapT > 0) c.zapT -= dt;
+  yuStep(dt); kuStep(dt); ucStep(dt); stormStep(dt); hatStep(me, dt); chainStep(dt); specStep(dt); for (const c of line) if (c.zapT > 0) c.zapT -= dt;
   evStep(dt); const m = me; for (const k of ['fireT', 'giant', 'helium', 'magT']) m[k] = Math.max(0, m[k] - dt); m.gs += ((m.giant > 0 ? 1.42 : 1) - m.gs) * .12;
   if (m.fireT > 0 && m.st !== 'blown') breathe(m.x + m.dir * 62 * m.gs, m.y - 255 * m.gs, m.dir, null); if (m.magT > 0) pull(m.x, m.y - 190, null);
   for (const b of beams) b.t += dt; beams = beams.filter(b => b.t < .28);
@@ -1124,7 +1262,11 @@ function damage(o, p, dir, who) { if (fin && fin.fall) return; // 機械・商�
   else if (o.kind === 'tanuki') later(0, () => bakeru(o, dir));
   else if (SUIT(o)) later(0, () => suitOpen(o, dir));
   else if (o.kind === 'mokei') { if (!(o.fly > 0)) { o.fly = 3.6; o.fa = dir > 0 ? -.6 : Math.PI + .6; o.fs = dir; o.wasThrown = 1; crime('mokei', x, y - 90); sfx.jet(x); } }
-  else if (o.kind === 'kinai') { crime('kinai', x, y - 80); sfx.pins(x); fan(x, y, 10, 8, 'juice', .9, 7); for (let i = 0; i < 3; i++) { const q = spawn(['wien', 'egg', 'softc'][i], x + rnd(-40, 40), y - 40, { x: dir * rnd(3, 15), y: -rnd(9, 16) }); q.cool = t + .2; if (i < 2) q.temp = 50; } const c = line.find(c => c.id === 'k_meshi' && c.st === 'wait' && !c.won); if (c && who !== 'chain') { const q = spawn('wien', x, y - 50); q.b.collisionFilter.mask = 1 | 4 | 16; Body.setVelocity(q.b, lob(q.b, c.b.position.x, c.b.position.y - 60, 34)); } if (++o.dmg >= 2) later(0, () => kill(o)); }
+  else if (o.kind === 'sanso') { if (o.runaway <= 0) crime('sanso', x, y - 60); o.runaway = 2; sfx.gas(); }
+  else if (o.kind === 'ueki') { goal('u_ueki'); later(0, () => uekiGrow(o)); }
+  else if (o.kind === 'ueki2') uekiBite(o);
+  else if (o.kind === 'tsuki') { if (who !== 'chain') chunks(x, y, 4, 8, [FX.conc, FX.conc2]); sfx.bonk(x); }
+  else if (o.kind === 'kinai' || o.kind === 'pouch') { crime(o.kind, x, y - 80); sfx.pins(x); fan(x, y, 10, 8, 'juice', .9, 7); for (let i = 0; i < 3; i++) { const q = spawn(['wien', 'egg', 'softc'][i], x + rnd(-40, 40), y - 40, { x: dir * rnd(3, 15), y: -rnd(9, 16) }); q.cool = t + .2; if (i < 2) q.temp = 50; } const c = line.find(c => (c.id === 'k_meshi' || c.id === 'u_shoku') && !['enter', 'leave', 'held'].includes(c.st) && !c.won); if (c && who !== 'chain') { const q = spawn('wien', x, y - 50); q.b.collisionFilter.mask = 1 | 4 | 16; Body.setVelocity(q.b, lob(q.b, c.b.position.x, c.b.position.y - 60, 34)); } if (++o.dmg >= 2) later(0, () => kill(o)); }
   else if (o.kind === 'cola') { if (o.runaway <= 0) crime('cola', x, y - 60); o.runaway = 1.3; sfx.fizz(o.b.position.x); }
   else if (o.kind === 'heli') { o.runaway = 2.6; o.gd = dir; sfx.gas(); }
   else if (o.kind === 'mag') { if (!(o.magT > 0)) crime('magnet', x, y - 80); o.magT = 3.6; sfx.magnet(); }
@@ -1145,7 +1287,7 @@ function boom(x, y, R, src) { if (fin && fin.fall) return; kuAdd(10);
   for (const c of line) { if ((c.id === 'boomA' || c.id === 'o_nemui') && c.st !== 'enter') later(.1, () => on(c, () => done())); if (c.id === 'jobutsu' && Math.hypot(c.b.position.x - x, c.b.position.y - y) < R + 80) later(.1, () => on(c, () => done())); } if (src && src.kind === 'pc') later(.2, () => goal('o_pc'));
   sfx.boom(x); scare(x, y, 900); shake = 26; flash = .55; buzz(40); if (slowCd <= 0) { freeze = .07; slow = .45; slowCd = 1.8; } punch(x, y, 1.18, .7); crime('boom', x, y - 80); waves.push({ x, y, r: 40, max: R * 1.15, c: '255,240,190' });
   { const old = fxs.filter(f => f.k === 'scorch'); if (old.length > 3) old[0].life = Math.min(old[0].life, old[0].t + .6); } X('scorch', x, Math.min(y, FLOOR - 40), 8, { s: R * 1.15 }); X('boom', x, y, .85, { s: R * 1.75 }); chunks(x, y, 9, 23, [FX.metal, FX.shard, FX.conc, FX.conc2, FX.wood]);
-  { const many = parts.length > 130; fan(x, y, 26, 17, 'fire', .8, 26); fan(x, y, many ? 6 : 14, 8, 'smoke', 1.8, 34); } fan(x, y, 24, 22, 'spark', .7, 5);
+  { const many = parts.length > 130; later(.12, () => ucHole(x, y)); fan(x, y, 26, 17, 'fire', .8, 26); fan(x, y, many ? 6 : 14, 8, 'smoke', 1.8, 34); } fan(x, y, 24, 22, 'spark', .7, 5);
   for (const o of [...objs]) {
     if (o === src || o === me.hold) continue; const p = o.b.position, dx = p.x - x, dy = p.y - y - 30, d = Math.hypot(dx, dy) || 1; if (d > R) continue; const k = 1 - d / R;
     if (o.cust) knock(o, dx / d * 20 * k, -9 - 9 * k); else Body.setVelocity(o.b, { x: dx / d * 26 * k, y: Math.min(dy / d * 20 * k, 0) - 9 * k }), Body.setAngularVelocity(o.b, rnd(-.25, .25) * k);
@@ -1166,7 +1308,7 @@ function collide({ bodyA: A, bodyB: B }) {
     if (o.kind === 'egg2' && sp > 6 && t > o.born + .12 && !(q && q.kind === 'egg2')) splat(o, q && q.cust && q.who !== 'gho' ? q : null);
     if (o.kind === 'hanko' && q && sp > 4 && o.wasThrown && !q.stamp) { q.stamp = 1; const p = q.b.position; sfx.hit(); pop('承認', p.x, p.y - (q.cust ? 120 : 30), '#ff6a5a', 56); crime('stamp', p.x, p.y - (q.cust ? 190 : 80)); }
     if (o.kind === 'caps' && sp > 6.5 && t > o.born + .25) openCaps(o);
-    if (!o.d.bit && sp > (o.kind === 'suika' ? 8 : 9.5) && t > 1 && !(o.kind === 'bana' && q) && o.kind !== 'robo' && !kuSoft(o)) damage(o, 1, Math.sign(o.b.velocity.x) || 1, q && !q.d.bit ? 'chain' : '');
+    if (!o.d.bit && sp > (o.kind === 'suika' ? 8 : 9.5) && t > 1 && !(o.kind === 'bana' && q) && o.kind !== 'robo' && !kuSoft(o) && !ucSoft(o)) damage(o, 1, Math.sign(o.b.velocity.x) || 1, q && !q.d.bit ? 'chain' : '');
     if (o.kind === 'bento' && q && q.kind === 'microwave' && !q.food && !o.char && o.wasThrown) { // まさかの正しい使い方
       q.food = { bites: o.bites }; later(0, () => kill(o)); pop('チーン待ち', q.b.position.x, q.b.position.y - 90, '#fff', 34);
       later(1.7, () => { q.food = 0; if (q.dead) return; const n = spawn('bento', q.b.position.x, q.b.position.y - 56, { x: 9, y: -12 }); n.temp = 72; n.cool = t + 1; sfx.ding(); });
@@ -1178,6 +1320,8 @@ function touch(c, o, sp) {
   if (c.who === 'nin' && !o.d.bit && sp > 5 && c.dodge < 2 && !c.won) { if (!(t < (c.dT || 0))) { c.dT = t + .5; dodge(c); } return; }
   if (c.who === 'saru' && !o.d.bit && o.wasThrown && sp > 5 && c.dodge < 3 && !c.won && !(c.od.get || []).includes(o.kind)) { if (!(t < (c.dT || 0))) { c.dT = t + 1; c.dodge++; throwBack(o, c, 'saru'); } return; }
   if (c.who === 'hoan' && !o.d.bit && !o.d.m && o.wasThrown && sp > 5 && c.dodge < 2 && !c.won && !(c.od.get || []).includes(o.kind)) { if (!(t < (c.dT || 0))) { c.dT = t + .8; c.dodge++; c.nag = t + 1.4; c.nagS = 'お預かりします'; c.sv = -.1; pop('没収', o.b.position.x, o.b.position.y - 50, '#ff8a7a', 54); crime('bosshu', c.b.position.x, c.b.position.y - 190); sfx.stamp(); later(0, () => kill(o)); } return; }
+  if (o.kind === 'helm' && o.wasThrown && sp > 3 && !c.stuck && c.who !== 'gho' && c.st !== 'enter') { c.stuck = 'helm'; c.stuckChar = 0; later(0, () => kill(o)); c.shock = .5; sfx.bonk(c.b.position.x); crime('helmc', c.b.position.x, c.b.position.y - 190); if (!objs.some(q => q !== o && q.kind === 'helm')) later(7, () => { if (run && !(fin && fin.fall) && !objs.some(q => q.kind === 'helm')) spawn('helm', 340, 180).cool = t + .5; }); }
+  if (o.kind === 'tsuki' && sp > 5 && c.who !== 'gho') crime('tsuki', c.b.position.x, c.b.position.y - 190);
   if (SUIT(o) && sp > 5 && c.who !== 'gho') crime('suitc', c.b.position.x, c.b.position.y - 190);
   if (o.kind === 'pants' && sp > 2 && !c.stuck && c.who !== 'gho' && c.st !== 'enter') { c.stuck = 'pants'; c.stuckChar = 0; later(0, () => kill(o)); c.shock = .6; crime('pants', c.b.position.x, c.b.position.y - 190); } // パンツが顔にはりつく
   if (o.kind === 'yubune' && ['tumble', 'float'].includes(c.st) && c.thrown && sp > 4) { crime('dive', c.b.position.x, c.b.position.y - 170); sfx.splash(); yuAdd(12); fan(o.b.position.x, o.b.position.y - 70, 26, 14, 'mizu', 1.4, 10); if (c.id === 'y_furo') done('湯船に頭から入った'); }
@@ -1191,7 +1335,7 @@ function touch(c, o, sp) {
   if (o.kind === 'hanko' && sp > 3 && id === 'o_hanko') { c.stamp = 1; done(); }
   const stick = () => { if (c.won && !c.stuck) { c.stuck = o.kind; c.stuckChar = o.char || o.burn > 0; later(0, () => kill(o)); } }; // 顔にくっつく
   if (id === 'bento' && o.kind === 'bento') o.char || o.temp < 48 ? (c.nag = t + 1.4, c.nagS = o.char ? '炭じゃないか' : 'まだ冷たい！') : (done(o.burn > 0 ? '温かい。燃えてるけど' : '確かに温かい'), stick());
-  if (c.od.get && c.od.get.includes(o.kind) && c.st !== 'enter' && !c.won) { done(); if (o.kind === 'suika') later(0, () => burstSuika(o)); if (!['hanko', 'pants', 'gyunyu', 'coin', 'rec', 'egg2', 'cart', 'tuna', 'kome', 'suika', 'mail', 'cola', 'bill', 'ken', 'neko'].includes(o.kind)) stick(); }
+  if (c.od.get && c.od.get.includes(o.kind) && c.st !== 'enter' && !c.won) { done(); if (o.kind === 'suika') later(0, () => burstSuika(o)); if (!['sanso', 'helm', 'tsuki', 'hanko', 'pants', 'gyunyu', 'coin', 'rec', 'egg2', 'cart', 'tuna', 'kome', 'suika', 'mail', 'cola', 'bill', 'ken', 'neko'].includes(o.kind)) stick(); }
   if (id === 'ice' && o.kind === 'ice') { done(); stick(); }
   if (id === 'daikon' && o.kind === 'daikon') { done(); stick(); }
   if (id === 'copy' && o.kind === 'paper') { done(o.burn > 0 ? '紙は来た。燃えてるけど' : 0); stick(); }
@@ -1255,12 +1399,14 @@ function act(c) { // 動作が当たった瞬間
   if (c.v === 'hit') {
     sfx.hit(x); shake = Math.max(shake, 9); lit(o); stopFor(o.d.m && o.dmg >= 2 ? .1 : o.cust ? .075 : .055); buzz(o.d.m && o.dmg >= 2 ? 28 : 14); hitFx(x - dir * 24, y - 10, o.d.m || o.cust ? 270 : 210); pop({ smash: 'ドガッ', kick: 'ゲシッ', hip: 'ドスンッ', head: 'ゴンッ' }[c.how] || 'ドガッ', x, y - 20, '#ffcf33', 58);
     if (o.cust) { sfx.slap(x); o.ko += 2; crime('punch', x, y - 190); knock(o, dir * 13 * me.gs, -11 * me.gs); if (o.who === 'riki' && me.giant <= 0) { pop('ボヨンッ', x, y - 90, '#ffd9b8', 56); later(.05, () => { crime('bounce', me.x, me.y - 330); meBlown(-dir * 10, -11); }); } }
-    else { kuAdd(o.d.m ? 8 : 4); o.cool = 0; if (o.d.m || o.kind === 'heli' || o.kind === 'mag') Body.setVelocity(o.b, { x: dir * 1.6, y: -3.5 }); else Body.setVelocity(o.b, { x: dir * rnd(12, 17), y: -rnd(8, 13) }); o.wasThrown = 1; if (o.d.slide || o.kind === 'robo') Body.setVelocity(o.b, { x: dir * 3, y: -2 }); damage(o, 1, dir, o.kind === 'bana' ? 'self' : o.d.slide ? 'act' : ''); if (me.giant > 0) { quake(5, 1); o.dmg += 1; } }
+    else { kuAdd(o.d.m ? 8 : 4); if (ucOn()) { const q = zg.hole; if (q && q.plug === o) { q.plug = null; q.skip = o; q.skT = t + 1.2; } if (o.d.m) later(.05, () => ucToggle()); } o.cool = 0; if (o.d.m || o.kind === 'heli' || o.kind === 'mag') Body.setVelocity(o.b, { x: dir * 1.6, y: -3.5 }); else Body.setVelocity(o.b, { x: dir * rnd(12, 17), y: -rnd(8, 13) }); o.wasThrown = 1; if (o.d.slide || o.kind === 'robo') Body.setVelocity(o.b, { x: dir * 3, y: -2 }); damage(o, 1, dir, o.kind === 'bana' ? 'self' : o.d.slide ? 'act' : ''); if (me.giant > 0) { quake(5, 1); o.dmg += 1; } }
   }
   if (c.v === 'bite') {
     sfx.bite(); lit(o); stopFor(.05); buzz(12); hitFx(x, y, 170); pop('ガブッ', x, y - 20, '#ffcf33', 58);
     if (o.cust) { o.ko++; o.shock = 1.4; crime('bitec', x, y - 190); knock(o, dir * 5, -13); }
-    else if (o.kind === 'cola' || o.kind === 'gyunyu' || SUIT(o)) { o.cool = 0; damage(o, 1, dir); }
+    else if (o.kind === 'cola' || o.kind === 'gyunyu' || SUIT(o) || o.kind === 'sanso' || o.kind === 'ueki') { o.cool = 0; damage(o, 1, dir); }
+    else if (o.kind === 'tsuki') { crime('tsukib', x, y - 70); me.chew = 1.4; pop('チーズではない', x, y - 70, '#fff', 44); sfx.bonk(x); }
+    else if (o.kind === 'ueki2') uekiBite(o, 1);
     else if (o.kind === 'pants') { crime('pantsb', x, y - 60); me.chew = 1.6; pop('モゴモゴ', x, y - 70, '#fff', 44); }
     else if (o.kind === 'chick') { sfx.piyo(); pop('ピヨッ！', x, y - 50, '#fff3a0', 44); crime('peck', me.x, me.y - 330); meBlown(-dir * 6, -9); }
     else if (o.kind === 'suika') { crime('seed', x, y - 80); me.seedT = 2.2; later(0, () => { const p = o.b.position; kill(o); spawn('suik2', p.x, p.y + 20, { x: 0, y: -4 }); }); fan(x, y, 10, 7, 'juice', .8, 8); }
@@ -1269,7 +1415,7 @@ function act(c) { // 動作が当たった瞬間
     else if (o.kind === 'shorui') { crime('eatdoc', x, y - 80); me.chew = 2; goal('o_shred', '書類は食べられた'); fan(x, y, 10, 6, 'conf:#fff', .9, 7); if (++o.dmg >= 3) kill(o); }
     else if (o.kind === 'plant') { o.bites++; crime('leaf', x, y - 80); me.chew = 1.7; fan(x, y - 30, 10, 6, 'conf:#4fae5a', .9, 8); if (o.bites >= 3) kill(o); }
     else if (o.kind === 'robo') { o.cool = 0; damage(o, 1, dir); me.st = 'zap'; me.t = 0; me.cmd = null; }
-    else if (['cart', 'chair', 'zou', 'zouh', 'kome', 'zura', 'tanuki', 'oke', 'makura', 'mokei', 'suito'].includes(o.kind)) { pop(o.kind === 'zura' ? 'モサモサする' : o.kind === 'makura' ? 'ふかふか' : 'かたい', x, y - 70, '#fff', 44); sfx.bonk(x); if (o.kind === 'kome') { o.cool = 0; damage(o, 1, dir); } }
+    else if (['cart', 'chair', 'zou', 'zouh', 'kome', 'zura', 'tanuki', 'oke', 'makura', 'mokei', 'suito', 'helm'].includes(o.kind)) { pop(o.kind === 'zura' ? 'モサモサする' : o.kind === 'makura' ? 'ふかふか' : 'かたい', x, y - 70, '#fff', 44); sfx.bonk(x); if (o.kind === 'kome') { o.cool = 0; damage(o, 1, dir); } }
     else if (o.kind === 'kara') { crime('gbreath', x, y - 80); me.fireT = 2.6; sfx.power(); kill(o); }
     else if (o.kind === 'ener') { crime('giant', x, y - 80); me.giant = 9; me.sv = -.25; sfx.power(); punch(me.x, me.y - 200, 1.12, .6); kill(o); }
     else if (o.kind === 'heli') { crime('voice', x, y - 80); me.helium = 6; pop('ウホ♪', me.x, me.y - 370, '#ffd0ea', 40); sfx.helium(); }
@@ -1433,6 +1579,7 @@ function stepCust(c, dt) {
   if (c.id === 'jobutsu' && c.temp > 40) done(); if (c.id === 'rich' && hid >= 20 && c.st !== 'enter') done();
   if ((c.id === 'suiton' || c.id === 'o_spy') && c.coffee + c.colaN + c.foamN + c.soupN + c.mizuN >= 8) done();
   if (c.id === 'o_kata' && (c.ko >= 4 || c.rubbed)) done(c.rubbed ? '肩はほぐれた。摩擦で' : 0); if (c.id === 'o_nemui' && (c.ko >= 2 || c.woke || c.zapT > 0 || c.fireT > 0 || c.coffee >= 5 || c.mizuN >= 6 || c.gsT > 1.1)) done(); if (c.id === 'o_tea' && c.coffee + c.mizuN >= 6) done(); if (c.id === 'o_cool' && c.temp < 14) done(); if (c.id === 'o_ai' && c.ko >= 5) done('AIは再起動しなかった');
+  if (c.id === 'u_kaeru' && b.position.y < 420 && !(zg.on && !c.thrown) && c.st !== 'enter') done(c.st === 'held' ? '持ち上げられて、少し近づいた' : 0); if (c.id === 'u_toi' && c.mizuN >= 6) done(); if (c.id === 'u_ijo' && log.length >= 4 && c.st !== 'enter') done(); if (c.id === 'u_jikken' && c.st !== 'enter') { c.n0 ??= zg.n; if (zg.n - c.n0 >= 3) done(); else if (zg.n > c.n0 + (c.nn || 0)) { c.nn = zg.n - c.n0; pop(`${c.nn}回目`, b.position.x, b.position.y - 190, '#fff', 46); } }
   if (c.id === 'k_mai' && c.ko >= 2) done(); if (c.id === 'k_tobu' && b.position.y < 420) done(c.st === 'held' ? '離陸した。片手で' : 0); if (c.id === 'k_hoan' && log.length >= 4 && c.st !== 'enter') done(); if (c.id === 'k_hone' && c.zapT > 0) done('骨は見えた。感電で');
   if (c.id === 'y_milk' && (c.milkN || 0) >= 5) done(); if (c.id === 'y_senaka' && (c.rubbed || c.mizuN >= 6)) done(c.rubbed ? '背中は流れた。摩擦で' : 0); if (c.id === 'y_omo' && log.length >= 4 && c.st !== 'enter') done();
   if (c.id === 'y_furo' && c.st !== 'enter' && c.st !== 'held' && (c.wet || 0) > .36 && (c.soak = (c.soak || 0) + dt) > 1.6) done();
@@ -1468,7 +1615,7 @@ function step(dt) {
     if (p.y > 1300 || p.x < -200 || p.x > 1200) { kill(o); continue; }
     if (o.d.bit) { o.age += dt; if (o.age > 14 && !held) { kill(o); continue; } if (o.kind === 'ice' && o.temp > 45) { fan(p.x, p.y, 8, 4, 'snow', .7, 6); kill(o); continue; } }
     if (o.windT > 0) { o.windT -= dt; o.spin = 26; wind(o, dt); } if (o.kind === 'fan') { o.spin = Math.max(1.5, (o.spin || 1.5) * .985); o.ba = (o.ba || 0) + o.spin * dt; }
-    if (o.magT > 0) { o.magT -= dt; pull(p.x, p.y, o); } if (o.fly > 0) flyStep(o, dt); if (o.back > t) backHit(o); if (o.kind === 'peel') slip(o); if (o.kind === 'chick') chickStep(o, dt); if (o.kind === 'neko') nekoStep(o, dt); if (o.kind === 'robo') roboStep(o, dt); if (o.kind === 'shred') { if (o.runaway > 0 && o.suck) suck(o); else o.suck = 0; } if (o.dead) continue;
+    if (o.magT > 0) { o.magT -= dt; pull(p.x, p.y, o); } if (o.kind === 'ueki2') uekiStep(o, dt); if (o.fly > 0) flyStep(o, dt); if (o.back > t) backHit(o); if (o.kind === 'peel') slip(o); if (o.kind === 'chick') chickStep(o, dt); if (o.kind === 'neko') nekoStep(o, dt); if (o.kind === 'robo') roboStep(o, dt); if (o.kind === 'shred') { if (o.runaway > 0 && o.suck) suck(o); else o.suck = 0; } if (o.dead) continue;
     if (o.kind === 'fish' && !held && (o.flT = (o.flT ?? rnd(.4, 1)) - dt) <= 0 && Math.abs(b.velocity.y) < 1.5) { o.flT = rnd(.35, .9); Body.setVelocity(b, { x: rnd(-6, 6), y: -rnd(6, 11) }); Body.setAngularVelocity(b, rnd(-.25, .25)); if (rnd() < .4) { P(p.x, p.y, rnd(-3, 3), -4, 'mizu', .5, 5); sfx.flap(p.x); } }
     if (o.kind === 'heli' && o.runaway > 0) { // ガスを浴びると浮く
       o.runaway -= dt; for (let i = 0; i < 3; i++) P(p.x + rnd(-10, 10), p.y - 60, o.gd * rnd(3, 11), rnd(-4, 1), 'gas', 1.2, rnd(14, 28)); if (rnd() < .3) sfx.gas(); if (!held) Body.applyForce(b, p, { x: 0, y: -b.mass * .0008 });
@@ -1478,7 +1625,7 @@ function step(dt) {
       o.runaway -= dt;
       if (o.d.m) { b.position.y > 0 && !held && Body.setAngularVelocity(b, Math.sin(t * 60) * .012); if ((o.rt -= dt) <= 0) { o.rt = o.kind === 'copier' || o.kind === 'coffee' ? .4 : .85; if (!held && Math.abs(b.velocity.y) < 1) Body.setVelocity(b, { x: b.velocity.x + rnd(-1, 1), y: -4 }); emit(o, .6, rnd() < .75 ? o.rdir : -o.rdir); } if (o.runaway <= 0 && ++o.dmg >= (got('old') ? 2 : 3) && !(o.rest > t)) o.fuse = .5; }
       else { const a = b.angle - Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), foam = o.kind === 'ext'; o.sp = (o.sp || rnd(-1, 1)); if (!held) { Body.applyForce(b, p, { x: ux * b.mass * (foam ? .0032 : .005) + rnd(-.0008, .0008) * b.mass, y: uy * b.mass * (foam ? .0032 : .005) }); Body.setAngularVelocity(b, clamp(b.angularVelocity + o.sp * .006, -.16, .16)); }
-        const n = foam ? 4 : 2, L = (o.d.h || 80) / 2, s = foam ? -1 : -1; for (let i = 0; i < n; i++) P(p.x + ux * L * s, p.y + uy * L * s, -ux * rnd(6, 12) + rnd(-3, 3), -uy * rnd(6, 12) + rnd(-3, 3), foam ? 'foam' : o.kind === 'gyunyu' ? 'milk' : 'cola', foam ? 1.7 : 1.1, foam ? rnd(12, 24) : rnd(6, 10)); if (rnd() < .3) sfx.foam(p.x); }
+        const n = foam ? 4 : 2, L = (o.d.h || 80) / 2, s = foam ? -1 : -1; for (let i = 0; i < n; i++) P(p.x + ux * L * s, p.y + uy * L * s, -ux * rnd(6, 12) + rnd(-3, 3), -uy * rnd(6, 12) + rnd(-3, 3), foam ? 'foam' : o.kind === 'gyunyu' ? 'milk' : o.kind === 'sanso' ? 'steam' : 'cola', foam ? 1.7 : 1.1, foam ? rnd(12, 24) : rnd(6, 10)); if (rnd() < .3) sfx.foam(p.x); }
     }
     if (o.fuse > 0 && (o.fuse -= dt) <= 0) { o.dmg = 0; o.wreck = 1; o.fuse = 0; o.rest = got('old') ? 0 : t + 40; // 少し休むと、また爆発できる。中古の機械は休まない
       const d = Math.sign(750 - p.x) || 1; emit(o, 2.4, d); if (!held) Body.setVelocity(b, { x: rnd(-6, 6), y: -13 }); boom(p.x, p.y, 300, o); }
@@ -1491,7 +1638,7 @@ function step(dt) {
   for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.t += dt; r.s += .35; r.a += r.w; r.x += Math.cos(r.a) * r.s; r.y += Math.sin(r.a) * r.s; P(r.x, r.y, rnd(-1, 1), 1, 'spark', .4, 5); if (r.t > r.life || r.x < 20 || r.x > 920 || r.y < 60 || r.y > FLOOR) { rockets.splice(i, 1); burst(r); } }
   for (let i = parts.length - 1; i >= 0; i--) {
     const q = parts[i]; q.life -= dt; if (q.life <= 0) { parts.splice(i, 1); continue; } const k = q.k, liq = k === 'coffee' || k === 'soup' || k === 'cola' || k === 'oil' || k === 'mizu' || k === 'juice' || k === 'milk';
-    q.x += q.vx; q.y += q.vy; if (k === 'fire' || k === 'smoke' || k === 'steam' || k === 'gas' || k === 'zzz') { q.vx *= .93; q.vy = q.vy * .93 - .12; } else if (k[0] === 'c' && k[2] === 'n') { q.vx *= .95; q.vy = q.vy * .95 + .2; } else if (k === 'snow' || k === 'foam') { q.vx *= .95; q.vy = q.vy * .95 + .12; } else if (k[0] === 's' && k[1] === 't') { q.vx *= .95; q.vy = q.vy * .95 + .08; } else q.vy += .42;
+    q.x += q.vx; q.y += q.vy; if (k === 'fire' || k === 'smoke' || k === 'steam' || k === 'gas' || k === 'zzz') { q.vx *= .93; q.vy = q.vy * .93 - .12; } else if (k[0] === 'c' && k[2] === 'n') { q.vx *= .95; q.vy = q.vy * .95 + .2; } else if (k === 'snow' || k === 'foam') { q.vx *= .95; q.vy = q.vy * .95 + .12; } else if (k[0] === 's' && k[1] === 't') { q.vx *= .95; q.vy = q.vy * .95 + .08; } else if (zg.on) { q.vx *= .985; q.vy = q.vy * .985 + rnd(-.05, .05); } else q.vy += .42;
     if (q.y > FLOOR - 2) { q.y = FLOOR - 2; q.vy = 0; q.vx *= .5; if (liq) { q.k = k + 'P', q.life = q.max = 3; if (q.r > 7 && rnd() < .3) X('crown', q.x, FLOOR + 6, .34, { s: q.r * rnd(4, 7), c: COL[k] }); } }
     if (!q.done) for (const cust of line) { if (cust.st === 'leave' || q.done) continue; const cb = cust.b.bounds; if (q.x > cb.min.x - 8 && q.x < cb.max.x + 8 && q.y > cb.min.y && q.y < cb.max.y) {
       q.done = 1; if (k === 'coffee') { cust.coffee++; cust.temp += 3.2; if (cust.coffee === 5) crime('wet', q.x, q.y - 160); cust.shock = Math.max(cust.shock, .4); q.life = 0; } if (k === 'milk') { cust.milkN = (cust.milkN || 0) + 1; q.life = 0; } if (k === 'cola') { cust.colaN++; cust.temp -= .5; q.life = 0; } if (k === 'soup') { cust.temp += 3; cust.soupN++; q.life = 0; } if (k === 'oil') { cust.temp += 4; cust.soupN++; q.life = 0; } if (k === 'snow') cust.temp -= 2.4; if (k === 'foam') { cust.temp -= 1.1; cust.foamN += .34; cust.white = Math.min(1, (cust.white || 0) + .03); } if (k === 'fire') { cust.temp += 1.5; cust.soot = Math.min(1, cust.soot + .02); } if (k === 'mizu') { cust.mizuN++; cust.temp -= 2.4; q.life = 0; if (cust.mizuN === 6) crime('wet', q.x, q.y - 160); }
@@ -1549,6 +1696,7 @@ const NEGI = { 0: [58, 46, -.25], 1: [78, -118, .5], 2: [42, 8, -.1], 3: [82, 30
 function drawCust(g, c) {
   const p = c.b.position, up = c.shock > 0 || ['tumble', 'held', 'float', 'defl'].includes(c.st), walk = c.st === 'enter' || c.st === 'leave' || c.st === 'panic', n = `${c.who}_${custPose(c, up)}`; let k = 1;
   g.save();
+  if (c.st === 'plug') { g.beginPath(); g.rect(p.x - 500, p.y - 44, 1000, 900); g.clip(); } // 穴から外に出ている分は見えない
   if (c.inToilet) { const s = clamp(c.suck / .42, 0, 1); if (s >= 1) { g.restore(); return; } k = 1 - s * .75; g.translate(p.x + (100 - p.x) * s, p.y + (790 - p.y) * s); g.rotate(c.b.angle + s * 9); g.scale(k, k); }
   else { if (!['fly', 'ufo', 'ascend'].includes(c.how) && c.who !== 'gho') shadow(g, p.x, 90, FLOOR, clamp(.3 - (FLOOR - 140 - p.y) / 1500, .05, .3)); g.translate(p.x, p.y); g.rotate(c.b.angle); }
   if (c.who === 'gho') g.translate(0, Math.sin(c.bob * 2.4) * 12 - 16);
@@ -1570,7 +1718,7 @@ function drawCust(g, c) {
   if (c.zura) g.drawImage(IMG.zura, -60, -176, 120, 60); if (c.stamp) stampMark(g, 0, HEADY + 4, 34); for (let i = 0; i < (c.egg || 0); i++) { const x = [-14, 20, 2][i], y = HEADY + [-34, -8, 30][i]; g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); for (let j = 0; j < 9; j++) { const a = j / 9 * 6.28, q = j % 2 ? 17 : 24; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); g.fillStyle = '#ffb820'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); }
   if (c.stuck) { // 届いた品が顔や頭にくっつく
     g.save(); if (c.stuck === 'paper') { g.translate(4, HEADY + 10); g.rotate(-.12 + Math.sin(t * 7) * .04); g.fillStyle = '#fffdf6'; g.fillRect(-32, -40, 64, 78); g.fillStyle = '#7a8a94'; for (let i = 0; i < 5; i++) g.fillRect(-24, -30 + i * 13, i % 2 ? 30 : 46, 4); }
-    else { const [w, h] = SIZE[c.stuck], [x, y, a] = { bento: [0, -168, .16], cola: [6, -182, .2], daikon: [2, HEADY - 26, .1], ice: [16, HEADY + 38, 1.2], fish: [0, -160, .1], wien: [10, HEADY + 26, .2], softc: [2, HEADY - 34, Math.PI], oke: [0, -168, Math.PI], suit: [0, -206, .08], suity: [0, -206, -.08], kinai: [0, -180, 0], mokei: [0, HEADY - 6, -.15], pants: [0, HEADY - 6, Math.PI], zen: [0, -196, 0], manju: [4, HEADY + 26, .1], egg: [4, HEADY + 26, .2], nekos: [0, HEADY + 34, 0] }[c.stuck] || [0, -168, 0]; g.translate(x, y); g.rotate(a + Math.sin(t * 8) * .04); g.drawImage(vr(c.stuck, c.stuckChar ? 'soot' : ''), -w / 2, -h / 2, w, h); } g.restore();
+    else { const [w, h] = SIZE[c.stuck], [x, y, a] = { bento: [0, -168, .16], cola: [6, -182, .2], daikon: [2, HEADY - 26, .1], ice: [16, HEADY + 38, 1.2], fish: [0, -160, .1], wien: [10, HEADY + 26, .2], softc: [2, HEADY - 34, Math.PI], oke: [0, -168, Math.PI], helm: [0, HEADY, 0], pouch: [0, -184, .1], suit: [0, -206, .08], suity: [0, -206, -.08], kinai: [0, -180, 0], mokei: [0, HEADY - 6, -.15], pants: [0, HEADY - 6, Math.PI], zen: [0, -196, 0], manju: [4, HEADY + 26, .1], egg: [4, HEADY + 26, .2], nekos: [0, HEADY + 34, 0] }[c.stuck] || [0, -168, 0]; g.translate(x, y); g.rotate(a + Math.sin(t * 8) * .04); g.drawImage(vr(c.stuck, c.stuckChar ? 'soot' : ''), -w / 2, -h / 2, w, h); } g.restore();
   }
   g.restore(); if ((c.st === 'up' || c.how === 'dizzy') && c.how !== 'fly') for (let i = 0; i < 4; i++) { const a = t * 6 + i * Math.PI / 2; star(g, Math.cos(a) * 62, -178 + Math.sin(a) * 14, 11, Math.sin(a) > 0 ? '#ffcf33' : '#d79a12'); }
   g.restore();
@@ -1589,7 +1737,7 @@ function mood(c) { // いまの気持ち
   if (c.nag > t) return Math.sin(t * 17) > -.2 ? 'mad' : 'annoy'; const q = c.pat / c.max; if (q < .25) return 'mad'; if (c.id === 'cold') return 'cold'; if (c.id === 'hot') return 'hot'; if (c.id === 'toilet') return 'strain'; if (c.who === 'tetsu') return 'sleepy';
   if (c.wt < 1.5) return Math.sin(c.wt * 22) > -.1 ? 'talk' : 'calm'; if (c.who === 'goto' || c.id === 'rob') return 'annoy'; if (c.id === 'o_spy') return 'sly'; return q < .48 ? 'annoy' : q < .72 ? 'bored' : 'calm';
 }
-const NECK = { kicho: -35, hoan: -35, kanko: -35, okami: -35, saru: -33, yukata: -34, sara: -38, baba: -35, hai: -37, rock: -37, goto: -37, riki: -45, nin: -11, ali: -35, rob: -35, ric: -48, perm: -36, bucho: -39, sha: -33, tetsu: -36, ol: -33 };
+const NECK = { sencho: -35, uchu: -35, hakase: -35, kicho: -35, hoan: -35, kanko: -35, okami: -35, saru: -33, yukata: -34, sara: -38, baba: -35, hai: -37, rock: -37, goto: -37, riki: -45, nin: -11, ali: -35, rob: -35, ric: -48, perm: -36, bucho: -39, sha: -33, tetsu: -36, ol: -33 };
 function lively(c, dt) { // 表情と頭のしぐさ
   const k = c.md = mood(c), G = MOOD[k]; if (!c.fp) c.fp = G.slice(); const r = k === 'shock' || k === 'pain' ? .5 : .22; for (let i = 0; i < G.length; i++) c.fp[i] = i === 7 ? G[i] : c.fp[i] + (G[i] - c.fp[i]) * r;
   c.fear = Math.max(0, (c.fear || 0) - dt); c.wt = c.st === 'wait' ? (c.wt || 0) + dt : c.st === 'enter' ? 0 : c.wt ?? 9; const dx = (c.look && c.look[2] > t ? c.look[0] : me.x) - c.b.position.x; let h = clamp(dx / 2600, -.06, .06) + Math.sin(c.bob * 1.3) * .018;
@@ -1735,7 +1883,7 @@ function city(g) { // オフィスの夜景
 function leaves(g) { const L = IMG.leaf; if (L && L.width) LEAFP.forEach(([x, y], i) => { g.save(); g.translate(x - 550, y - 353 + 8); g.rotate(Math.sin(t * 1.1 + i * 1.7) * .028 + amb.w * .09 + Math.sin(t * 23 + i) * amb.a * .06); g.drawImage(L, i * 130, 0, 130, 110, -65, -80, 130, 110); g.restore(); }); }
 const BOARD = [470, 72, 452, 46], BOARDY = [540, 72, 388, 46];
 function board(g) { // 電光掲示板
-  const [x, y, w, h] = yuOn() || kuOn() ? BOARDY : BOARD, K = D0().mode, sale = wave && wave.sale, crash = ev && ev.k === 'crash', blink = !calm && t % .5 < .25; g.save(); g.fillStyle = '#2a2c34'; g.beginPath(); g.roundRect(x - 6, y - 6, w + 12, h + 12, 9); g.fill(); g.fillStyle = sale ? blink ? '#8a1a10' : '#5a0f0a' : crash ? '#0b1a44' : '#12100c'; g.fillRect(x, y, w, h); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.textAlign = 'left';
+  const [x, y, w, h] = yuOn() || kuOn() || ucOn() ? BOARDY : BOARD, K = D0().mode, sale = wave && wave.sale, crash = ev && ev.k === 'crash', blink = !calm && t % .5 < .25; g.save(); g.fillStyle = '#2a2c34'; g.beginPath(); g.roundRect(x - 6, y - 6, w + 12, h + 12, 9); g.fill(); g.fillStyle = sale ? blink ? '#8a1a10' : '#5a0f0a' : crash ? '#0b1a44' : '#12100c'; g.fillRect(x, y, w, h); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.textAlign = 'left';
   const F = z => { g.font = `400 ${z}px ${FT}`; };
   if (K === 'crowd' && wave) { F(25); g.fillStyle = sale ? '#ffe45a' : '#ffb43a'; const s = sale ? '特売' : `${custN}組目`; g.fillText(s, x + 12, y + 33); const ok = wave.ok, wait = line.filter(c => !c.won && c.st !== 'leave').length, x0 = x + 118; for (let i = 0; i < wave.n; i++) { const X = x0 + i * 38, on = i < ok, w0 = i < ok + wait || line.some(c => c.settle > 0) && i < ok + wait + 1; g.beginPath(); g.arc(X + 13, y + 23, 13, 0, 7); g.fillStyle = on ? '#5dff8a' : w0 ? '#4a4030' : '#3a0f0c'; g.fill(); g.strokeStyle = on ? '#12100c' : w0 ? '#ffb43a' : '#ff5a4a'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); if (on) { g.moveTo(X + 7, y + 23); g.lineTo(X + 12, y + 28); g.lineTo(X + 20, y + 17); } else if (!w0) { g.moveTo(X + 8, y + 18); g.lineTo(X + 18, y + 28); g.moveTo(X + 18, y + 18); g.lineTo(X + 8, y + 28); } else g.arc(X + 13, y + 23, 11, 0, 7); g.stroke(); }
     F(21); g.textAlign = 'right'; const miss = ok + wait < wave.n && !line.some(c => c.settle > 0); g.fillStyle = miss ? '#9a7a4a' : '#5dff8a'; g.fillText(wave.gain ? yen(wave.gain) : miss ? '次こそ全員' : '全員で+20%', x + w - 12, y + 32); }
@@ -1745,6 +1893,8 @@ function board(g) { // 電光掲示板
     const q = clamp(yu.d / YUMAX, 0, 1), L = 172, X = x + 76, full = q > .8; F(22); g.fillStyle = '#8fe6e0'; g.fillText('湯かさ', x + 8, y + 32); g.fillStyle = '#1c3236'; g.beginPath(); g.roundRect(X + 8, y + 13, L, 20, 10); g.fill(); g.fillStyle = full ? blink ? '#fff' : '#ff5a4a' : '#58d2cc'; g.beginPath(); g.roundRect(X + 8, y + 13, Math.max(20, L * q), 20, 10); g.fill(); g.textAlign = 'right'; g.fillStyle = full ? '#ff8a7a' : '#ffcf33'; g.fillText(yu.out > 0 ? '排水中' : `給料${yuMul()}倍`, x + w - 8, y + 32); }
   else if (K === 'ku' && !(news && news.big) && (kb.h > 4 || kb.out > 0 || (cust && !cust.won && cust.st === 'wait'))) { // 空港: ベルトの速さと、その倍率
     const q = kb.out > 0 ? 1 : clamp(kb.h / 100, 0, 1), L = 172, X = x + 76, full = q > .8; F(22); g.fillStyle = '#ffd76a'; g.fillText('ベルト', x + 8, y + 32); g.fillStyle = '#3a3226'; g.beginPath(); g.roundRect(X + 8, y + 13, L, 20, 10); g.fill(); g.fillStyle = full ? blink ? '#fff' : '#ff5a4a' : '#ffb43a'; g.beginPath(); g.roundRect(X + 8, y + 13, Math.max(20, L * q), 20, 10); g.fill(); g.textAlign = 'right'; g.fillStyle = full ? '#ff8a7a' : '#5dff8a'; g.fillText(kb.out > 0 ? '暴走中' : `給料${kuMul()}倍`, x + w - 8, y + 32); }
+  else if (K === 'uc' && !(news && news.big) && (zg.h > 4 || zg.on || (cust && !cust.won && cust.st === 'wait'))) { // 宇宙: 浮かせた長さと、その倍率
+    const q = zg.heavy > 0 ? 1 : clamp(zg.h / 100, 0, 1), L = 172, X = x + 76, full = q > .8; F(22); g.fillStyle = '#cdb8ff'; g.fillText('浮き', x + 14, y + 32); g.fillStyle = '#2a2440'; g.beginPath(); g.roundRect(X + 8, y + 13, L, 20, 10); g.fill(); g.fillStyle = full ? blink ? '#fff' : '#ff5a4a' : zg.on ? '#a98bff' : '#6d5ca8'; g.beginPath(); g.roundRect(X + 8, y + 13, Math.max(20, L * q), 20, 10); g.fill(); g.textAlign = 'right'; g.fillStyle = full ? '#ff8a7a' : '#5dff8a'; g.fillText(zg.heavy > 0 ? '重すぎ' : `給料${ucMul()}倍`, x + w - 8, y + 32); }
   else { const L = NEWS[day] || NEWS[7]; if (!news) news = { s: L[newsN++ % L.length], x: calm ? 10 : 440 }; F(25); g.fillStyle = news.big ? blink ? '#fff' : '#ff6a4a' : crash ? '#7fb8ff' : '#ffb43a'; g.fillText(news.s, x + news.x, y + 33); }
   g.globalAlpha = .22; g.fillStyle = '#000'; for (let i = 0; i < h; i += 4) g.fillRect(x, y + i, w, 1.4); g.restore();
   if (sale) for (const X of [x - 4, x + w + 4]) { g.fillStyle = '#e23a2a'; g.beginPath(); g.roundRect(X - 13, y + h + 6, 26, 26, [2, 2, 13, 13]); g.fill(); if (!calm) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + .45 * Math.sin(t * 13 + X); g.drawImage(blob('255,70,40'), X - 70, y + h - 50, 140, 140); g.restore(); } }
@@ -1767,7 +1917,7 @@ function decor(g, wide) { // 日替わりの飾り
   if (K === 'crowd') { const a = wide ? -2500 : -540, z = wide ? 3440 : 1450, gap = n === 1 ? 50 : n === 2 ? 74 : 100, span = gap * 6; g.strokeStyle = '#6d4a2c'; g.lineWidth = 3;
     for (let x = Math.floor(a / span) * span + 40; x < z; x += span) { g.beginPath(); g.moveTo(x, 132); g.quadraticCurveTo(x + span / 2, 132 + 34, x + span, 132); g.stroke(); for (let i = 0; i < 6; i++) { const u = (i + .5) / 6, X = x + span * u, Y = 132 + 34 * 2 * u * (1 - u), k = n === 1 ? (i + Math.round(x / span) * 6 + 60) % 3 : n === 2 ? 3 + i % 2 : 5 + i % 2, w = n === 1 ? 40 : n === 2 ? 52 : 46, h = w * 66 / 48; g.save(); g.translate(X, Y - 1); g.rotate(mv * (Math.sin(t * 1.4 + X * .013) * .05 + amb.w * .3 + Math.sin(t * 22 + X) * amb.a * .12)); g.drawImage(flagImg(k), -w / 2, 0, w, h); if (n === 3 && mv) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2 + .07 * Math.sin(t * 2 + X); g.drawImage(blob('255,150,60'), -46, -14, 92, 92); } g.restore(); } }
     kusu(g); }
-  else { if (K === 'yu') yuGauge(g); const s = (K === 'ku' ? ['空港長は新人', '乗り遅れ注意', '全便欠航中'] : K === 'yu' ? ['一番風呂は誰', '卓球大会会場', '大宴会場入口'] : ['目標株価六十', '残業ゼロの日', '決算大感謝'])[n - 1], x = 610, y = 136, w = 54, h = 206, a = mv * (Math.sin(t * .9) * .012 + amb.w * .16 + Math.sin(t * 21) * amb.a * .05); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(10,12,40,.3)'; g.fillRect(-w / 2 + 6, 6, w, h); g.fillStyle = n === 1 ? '#c8321f' : n === 2 ? '#1f7f7a' : '#d99a1c'; g.fillRect(-w / 2, 0, w, h); g.strokeStyle = 'rgba(255,244,220,.8)'; g.lineWidth = 2; g.strokeRect(-w / 2 + 5, 9, w - 10, h - 18); g.fillStyle = '#4a2c1a'; g.beginPath(); g.roundRect(-w / 2 - 6, -5, w + 12, 10, 5); g.roundRect(-w / 2 - 6, h - 5, w + 12, 10, 5); g.fill(); g.fillStyle = '#fff6df'; g.font = `400 28px ${FT}`; g.textAlign = 'center'; const L = [...s], d = (h - 26) / L.length; L.forEach((c, i) => { g.save(); g.translate(0, 13 + d * (i + .5)); if (c === 'ー') g.rotate(Math.PI / 2); g.fillText(c, 0, 10); g.restore(); }); g.restore(); }
+  else { if (K === 'yu') yuGauge(g); const s = (K === 'uc' ? ['重力は不安定', '壁に寄るな', '本日帰還'] : K === 'ku' ? ['空港長は新人', '乗り遅れ注意', '全便欠航中'] : K === 'yu' ? ['一番風呂は誰', '卓球大会会場', '大宴会場入口'] : ['目標株価六十', '残業ゼロの日', '決算大感謝'])[n - 1], x = 610, y = 136, w = 54, h = 206, a = mv * (Math.sin(t * .9) * .012 + amb.w * .16 + Math.sin(t * 21) * amb.a * .05); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(10,12,40,.3)'; g.fillRect(-w / 2 + 6, 6, w, h); g.fillStyle = n === 1 ? '#c8321f' : n === 2 ? '#1f7f7a' : '#d99a1c'; g.fillRect(-w / 2, 0, w, h); g.strokeStyle = 'rgba(255,244,220,.8)'; g.lineWidth = 2; g.strokeRect(-w / 2 + 5, 9, w - 10, h - 18); g.fillStyle = '#4a2c1a'; g.beginPath(); g.roundRect(-w / 2 - 6, -5, w + 12, 10, 5); g.roundRect(-w / 2 - 6, h - 5, w + 12, 10, 5); g.fill(); g.fillStyle = '#fff6df'; g.font = `400 28px ${FT}`; g.textAlign = 'center'; const L = [...s], d = (h - 26) / L.length; L.forEach((c, i) => { g.save(); g.translate(0, 13 + d * (i + .5)); if (c === 'ー') g.rotate(Math.PI / 2); g.fillText(c, 0, 10); g.restore(); }); g.restore(); }
   board(g);
 }
 function kusu(g) { // 全員達成で割れるくす玉
@@ -1778,13 +1928,14 @@ function kusu(g) { // 全員達成で割れるくす玉
 function bgLive(g, S, wide) {
   decor(g, wide);
   if (calm) { if (!D0().mode && POST[day]) { g.drawImage(wallP(S), 644, 343, 133, 160); g.drawImage(postImg(day), 654, 352, 111, 139); } return; } // 動きを抑える設定でも張り紙は日替わり
-  const k = PL().bg; for (const d of wide ? [0, -1998, 1998] : [0]) { g.save(); g.translate(d, 0); if (k === 'shop3') { city(g); leaves(g); } else if (k === 'shop4') yuNiwa(g); else if (k === 'shop5') kuSora(g); else goods(g, S); if (k === 'shop2') awning(g, S); lamps(g); g.restore(); }
+  const k = PL().bg; for (const d of wide ? [0, -1998, 1998] : [0]) { g.save(); g.translate(d, 0); if (k === 'shop3') { city(g); leaves(g); } else if (k === 'shop4') yuNiwa(g); else if (k === 'shop5') kuSora(g); else if (k === 'shop6') ucSora(g, d); else goods(g, S); if (k === 'shop2') awning(g, S); lamps(g); g.restore(); }
   if (k !== 'shop2') { const u = t % 8; if (u < 2.4) { const x = -620 + u / 2.4 * 2150; g.globalCompositeOperation = 'lighter'; g.globalAlpha = k === 'shop3' ? .16 : .34; g.drawImage(plate('sheen', 150, 72, q => { const d = q.createLinearGradient(20, 0, 130, 0); d.addColorStop(0, 'rgba(255,255,255,0)'); d.addColorStop(.5, '#fff'); d.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = d; q.transform(1, 0, -.4, 1, 14, 0); q.fillRect(0, 0, 150, 72); }), x, 58, 150, 71); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } } // 看板のつや
-  if (k !== 'shop3') { poster(g, S); if (adoor < .02 && k !== 'shop4' && k !== 'shop5') { const u = (t + 2) % 7; if (u < 1.3) { const x = 700 + u / 1.3 * 330; g.save(); g.beginPath(); g.rect(781, 541, 76, 369); g.rect(863, 541, 76, 369); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(blob('255,236,180'), x - 70, 690, 140, 140); g.globalAlpha = .22; g.drawImage(blob('255,236,180'), x - 120, 560, 240, 360); g.restore(); } } } // 外を通る車の明かり
+  if (k !== 'shop3') { poster(g, S); if (adoor < .02 && k !== 'shop4' && k !== 'shop5' && k !== 'shop6') { const u = (t + 2) % 7; if (u < 1.3) { const x = 700 + u / 1.3 * 330; g.save(); g.beginPath(); g.rect(781, 541, 76, 369); g.rect(863, 541, 76, 369); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(blob('255,236,180'), x - 70, 690, 140, 140); g.globalAlpha = .22; g.drawImage(blob('255,236,180'), x - 120, 560, 240, 360); g.restore(); } } } // 外を通る車の明かり
   else { g.fillStyle = '#17181d'; g.fillRect(828, 508, 63, 24); g.fillStyle = '#ff7a2a'; g.font = `400 19px ${FT}`; g.textAlign = 'center'; const up = amb.fg - amb.fl; g.fillText(amb.fl, up ? 851 : 860, 527); if (up && t % .5 < .34) { g.beginPath(); const s = up > 0 ? -1 : 1; g.moveTo(870, 520 - s * 5); g.lineTo(882, 520 - s * 5); g.lineTo(876, 520 + s * 6); g.fill(); } }
   camera(g); g.fillStyle = '#fff8dc'; for (let i = 0; i < 16; i++) { const x = (i * 173 + t * (5 + i % 4 * 3) + amb.w * 60 * Math.sin(i)) % 1000 - 30, y = 170 + (i * 97 + t * (7 + i % 3 * 4)) % 640, r = 1.5 + i % 3 * .6; g.globalAlpha = (.16 + amb.a * .35) * (1 + Math.sin(t * 1.3 + i)); g.beginPath(); g.arc(x + Math.sin(t * .6 + i) * 18, y, r, 0, 7); g.fill(); } g.globalAlpha = 1; // 空気中のほこり
 }
 function outside(g) { // 自動ドアの向こう。店は夜の通り、オフィスはエレベーターの中、旅館は雪の庭
+  if (PL().bg === 'shop6') { ucAirlock(g); return; }
   if (PL().bg === 'shop5') { g.drawImage(IMG.shop5, 1334, 910, 150, 340, 779, 541, 162, 369); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(779, 541, 162, 369); return; }
   if (PL().bg === 'shop4') { g.drawImage(IMG.shop4, 1650, 655, 236, 538, 779, 541, 162, 369); return; }
   if (PL().bg === 'shop3') { g.drawImage(plate('elv', 324, 738, q => { q.scale(2, 2); let d = q.createLinearGradient(0, 0, 162, 0); d.addColorStop(0, '#6d5a48'); d.addColorStop(.5, '#b59a7c'); d.addColorStop(1, '#6d5a48'); q.fillStyle = d; q.fillRect(0, 0, 162, 369); q.fillStyle = 'rgba(40,26,18,.4)'; q.fillRect(24, 0, 2, 316); q.fillRect(136, 0, 2, 316); d = q.createLinearGradient(26, 40, 136, 200); d.addColorStop(0, '#dfe8f2'); d.addColorStop(.5, '#a7b4c6'); d.addColorStop(1, '#cfd9e6'); q.fillStyle = d; q.fillRect(34, 44, 94, 150); q.fillStyle = '#d8c49a'; q.fillRect(26, 212, 110, 8); d = q.createLinearGradient(0, 316, 0, 369); d.addColorStop(0, '#4a2024'); d.addColorStop(1, '#7c3438'); q.fillStyle = d; q.beginPath(); q.moveTo(24, 316); q.lineTo(138, 316); q.lineTo(162, 369); q.lineTo(0, 369); q.fill(); d = q.createLinearGradient(0, 0, 0, 130); d.addColorStop(0, 'rgba(255,246,214,.85)'); d.addColorStop(1, 'rgba(255,246,214,0)'); q.fillStyle = d; q.fillRect(0, 0, 162, 130); }), 779, 541, 162, 369); return; }
@@ -1863,13 +2014,13 @@ function draw(g = cx, w = W, h = H, sc = SC, ox = OX, oy = OY, k = dpr, ui = 1) 
   const sx = calm ? 0 : rnd(-shake, shake) * sc, sy = calm ? 0 : rnd(-shake, shake) * sc * .7;
   const z = cam.z, zc = k * sc * z; g.setTransform(zc, 0, 0, zc, k * (ox + sx) + (cam.x - cam.x * z) * k * sc, k * (oy + sy) + (cam.y - cam.y * z) * k * sc);
   if (fin && fin.tilt > .0005) { g.translate(470, FLOOR); g.rotate(fin.tilt); g.translate(-470, -FLOOR); }
-  const BG = IMG[PL().bg]; if (BG && BG.width) {
+  const BG = ucOn() && fin && fin.camp ? IMG.shop : IMG[PL().bg]; if (BG && BG.width) { // 宇宙から落ちた先は、最初の店の跡地
     if (fin && fin.tiles) { sky(g, fin.dawn || 0); g.drawImage(BG, 0, 1250, 2000, 150, -550, 897, 2000, 150); if (ox > 500 * sc) { g.drawImage(BG, 0, 1250, 2000, 150, -2548, 897, 2000, 150); g.drawImage(BG, 0, 1250, 2000, 150, 1448, 897, 2000, 150); } for (const p of fin.tiles) if (p.y < 1200) { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.drawImage(BG, p.sx, p.sy, 200, 200, -100, -100, 201, 201); g.restore(); } }
     else { if (ox > 500 * sc) { g.drawImage(BG, -2548, -353, 2000, 1400); g.drawImage(BG, 1448, -353, 2000, 1400); } g.drawImage(BG, -550, -353, 2000, 1400); bgLive(g, BG, ox > 500 * sc); }
     if (!(fin && fin.tiles)) { if (fin) gaps(g); drawCrk(g);  }
   }
   doors(g); if (D0().mode === 'kabu' && !(fin && fin.tiles)) chart(g);
-  kuBack(g);
+  kuBack(g); ucBack(g);
   if (storm) { const q = Math.min(1, storm.t, (6.2 - storm.t) * 2 + .05); g.fillStyle = `rgba(16,24,62,${.42 * q})`; g.fillRect(-2600, -900, 6200, 2100); const x0 = -ox / sc - 60, x1 = (w - ox) / sc + 60, y0 = Math.max(-330, -oy / sc); if (!calm) { g.strokeStyle = 'rgba(190,220,255,.42)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); const m = Math.ceil((x1 - x0) / 17); for (let i = 0; i < m; i++) { const u = (t * (1.5 + i * 7 % 5 * .12) + i * .377) % 1, x = x0 + i * 17 + 40 * (1 - u), y = y0 + 60 + (FLOOR - y0 - 60) * u; g.moveTo(x, y); g.lineTo(x - 5, y + 46); } g.globalAlpha = q; g.stroke(); } const m = Math.ceil((x1 - x0) / 112); for (let i = 0; i <= m; i++) { g.globalAlpha = .95 * q; cell(g, i % 2 ? FX.smoke : FX.smoke2, x0 + i * 112 + Math.sin(t + i) * 20, y0 + 40 + i * 53 % 50 + Math.sin(t * 1.3 + i * 2) * 14, 260, 2.6 + i); } g.globalAlpha = 1; }
   for (const s of slick) { g.fillStyle = `rgba(${s.c},${Math.min(1, s.t) * .55})`; g.beginPath(); g.ellipse(s.x, FLOOR + 8, s.w / 2, 11, 0, 0, 7); g.fill(); }
   if (line.some(c => c.inToilet && c.suck > .5)) { g.fillStyle = '#d6402b'; g.beginPath(); g.roundRect(52, 735, 96, 40, 8); g.fill(); g.fillStyle = '#fff'; g.font = `400 24px ${FT}`; g.textAlign = 'center'; g.fillText('使用中', 100, 764); }
@@ -2080,11 +2231,12 @@ const RANK = [[[0, '見習いのまま', '店長「…明日も来るの？」']
   [[0, '試食係のまま', '主任「試食、自分で全部食べたよね？」'], [50000, 'レジ主任に昇進', '客「早い。痛いけど早い」'], [130000, '売り場長に昇進', '本部「たまごの売上だけ異常です」'], [230000, '伝説の店員', '主婦の会「あの店員がいる日に行く」'], [380000, 'スーパーの神', '商店街「像を建てたい」']],
   [[0, '新入社員のまま', '人事「名刺を食べないでください」'], [25000, '主任に昇進', '部長「私のカツラは？」'], [70000, '課長に昇進', '取引先「あの迫力に押し切られた」'], [150000, '専務に昇進', '株主「チャートが燃えているが上がっている」'], [280000, '時の人', '経済誌「常識を知らない経営者、現る」']],
   [[0, '下足番のまま', '女将「お履物が、全部ちがいます」'], [35000, '仲居に昇進', '客「お茶より先に湯が来た」'], [90000, '番頭に昇進', '女将「帳簿がふやけて読めません」'], [180000, '湯守に昇進', '温泉協会「源泉が増えています」'], [320000, '伝説の番頭', '旅行誌「泊まった人が全員、語りたがらない」']],
-  [[0, '手荷物のまま', '係員「引き取り手がいません」'], [35000, '案内係に昇進', '客「案内どおりに飛ばされた」'], [90000, '管制官に昇進', '機長「指示が、全部ウホでした」'], [180000, '空港長に昇進', '本部「飛行機より客が飛んでいる」'], [320000, '伝説の空港長', '航空雑誌「荷物は出た。建物は出ていった」']]];
-function begin() { if (!sets[inPl(day)] || !sets[inPl(day)].ok || !sets[0].ok) return; if (spec < DAILY) try { localStorage.setItem('genshi-day', day); } catch { } SND.on(); SND.level(0); SND.tune(TUNE[inPl(day)]); if (spec === ENDLESS) en = { life: 3, heal: 15, next: 10, evT: 12, evq: [], out: 0, last: null, text: '' }; if (spec === DAILY) seeded(today.no, reset); else reset(); if (spec === ENDLESS) $('tlab').textContent = 'クビまで'; size(); $('title').classList.remove('on'); $('end').classList.remove('on'); hint(''); $('rcpt').classList.remove('on'); over = false; run = true; ban = { t: 0, s: D0().last ? '最終日！' : D0().mode === 'kabu' ? '始業！' : yuOn() ? '開館！' : kuOn() ? '出発！' : '開店！', sub: `${dayNo(day)}日目「${DAYS[day].n}」` }; later(.45, () => sfx.shut()); later(.6, arrive); odShow(); $('odl').classList.remove('on'); if (spec === DAILY) { ban.sub = `第${today.no}回「${dailyTag()}」`; setTimeout(() => { if (run) dailyCard(); }, 1000); } else if (spec) ban.sub = SPEC[spec][1] + (spec === ENDLESS ? '。3回怒らせるとクビ' : ''); else setTimeout(() => { if (run) odCard(4.5); }, 1000); }
+  [[0, '手荷物のまま', '係員「引き取り手がいません」'], [35000, '案内係に昇進', '客「案内どおりに飛ばされた」'], [90000, '管制官に昇進', '機長「指示が、全部ウホでした」'], [180000, '空港長に昇進', '本部「飛行機より客が飛んでいる」'], [320000, '伝説の空港長', '航空雑誌「荷物は出た。建物は出ていった」']],
+  [[0, '宇宙ゴミ', '管制室「浮いているだけです」'], [35000, '船内清掃に昇進', '客「散らかした人が掃除を」'], [90000, '操縦士に昇進', '管制室「どこへ向かっているのか」'], [180000, '船長に昇進', '本部「交信がウホだけです」'], [320000, '伝説の船長', '宇宙新聞「1周して、店に戻った」']]];
+function begin() { if (!sets[inPl(day)] || !sets[inPl(day)].ok || !sets[0].ok) return; if (spec < DAILY) try { localStorage.setItem('genshi-day', day); } catch { } SND.on(); SND.level(0); SND.tune(TUNE[inPl(day)]); if (spec === ENDLESS) en = { life: 3, heal: 15, next: 10, evT: 12, evq: [], out: 0, last: null, text: '' }; if (spec === DAILY) seeded(today.no, reset); else reset(); if (spec === ENDLESS) $('tlab').textContent = 'クビまで'; size(); $('title').classList.remove('on'); $('end').classList.remove('on'); hint(''); $('rcpt').classList.remove('on'); over = false; run = true; ban = { t: 0, s: D0().last ? '最終日！' : D0().mode === 'kabu' ? '始業！' : yuOn() ? '開館！' : ucOn() ? '発射！' : kuOn() ? '出発！' : '開店！', sub: `${dayNo(day)}日目「${DAYS[day].n}」` }; later(.45, () => sfx.shut()); later(.6, arrive); odShow(); $('odl').classList.remove('on'); if (spec === DAILY) { ban.sub = `第${today.no}回「${dailyTag()}」`; setTimeout(() => { if (run) dailyCard(); }, 1000); } else if (spec) ban.sub = SPEC[spec][1] + (spec === ENDLESS ? '。3回怒らせるとクビ' : ''); else setTimeout(() => { if (run) odCard(4.5); }, 1000); }
 function end() {
   odCheck(); chainEnd(); odCheck(); $('odl').classList.remove('on');
-  if (!(fin && fin.tiles)) { ban = { t: 0, c: 1, s: spec === ENDLESS ? 'クビ！' : D0().mode === 'kabu' ? '終業！' : yuOn() ? '閉館！' : kuOn() ? '到着！' : '閉店！', sub: spec === ENDLESS ? `${stats.ok}人さばいた` : 'おつかれさまでした' }; sfx.shut(); setTimeout(() => sfx.slam(), 280); }
+  if (!(fin && fin.tiles)) { ban = { t: 0, c: 1, s: spec === ENDLESS ? 'クビ！' : D0().mode === 'kabu' ? '終業！' : yuOn() ? '閉館！' : ucOn() ? '消灯！' : kuOn() ? '到着！' : '閉店！', sub: spec === ENDLESS ? `${stats.ok}人さばいた` : 'おつかれさまでした' }; sfx.shut(); setTimeout(() => sfx.slam(), 280); }
   if (!camClips().length && raw) { rawCut(1); if (raw.f.length) best = [{ n: raw.n, name: raw.name, f: raw.f }]; }
   run = false; over = true; hint(''); const r = RANK[inPl(day)].filter(q => pay >= q[0]).pop(); if (!spec) saveDay(day, pay); let hi = 0; try { hi = +localStorage.getItem('genshi-best' + (inPl(day) || '')) || 0; if (pay > hi && !spec) localStorage.setItem('genshi-best' + (inPl(day) || ''), pay); } catch { }
   const R = RANK[inPl(day)], lv = R.indexOf(r), up = R[lv + 1], top = pay > hi && !spec, nz = found.length;
@@ -2142,9 +2294,9 @@ SND.prepare(); SND.tune('title'); for (const e of ['pointerdown', 'keydown']) ad
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.id.startsWith('v-')) sfx.click(); });
 $('start').onclick = () => { if ($('start').disabled) return; punch0(); begin(); }; $('again').onclick = () => { if (spec === ENDLESS) shareText(en.text, 'again'); else begin(); }; $('next').onclick = () => { if (spec === DAILY) { shareText(DL.text, 'next'); return; } if (spec === ENDLESS) { begin(); return; } if (D0().last) { showNews(); return; } setDay(day + 1); begin(); };
 $('jgo').onclick = () => { $('jirei').classList.remove('on'); const last = inPl(day) === LASTP; if (last) { setDay(0); $('end').classList.remove('on'); showEnding(); return; } setDay(last ? 0 : day + 1); $('end').classList.remove('on'); $('title').classList.add('on'); SND.tune('title'); }; $('home').onclick = () => { $('end').classList.remove('on'); $('title').classList.add('on'); if (spec >= DAILY) { spec = 0; day = dayWas; } setDay(day); SND.tune('title'); };
-function showLetter() { $('gogai').classList.remove('on'); const [a, b] = PL().letter; $('jbody').textContent = a; $('jwhy').textContent = b; $('jnote').textContent = inPl(day) === LASTP ? '就任式の会場は、まだ建っていません。' : ''; $('jto').src = `img/i_${['super', 'office', 'ryokan', 'airport', 'm5'][inPl(day)]}.webp`; $('jgo').textContent = PL().go; setTimeout(() => { if ($('jirei').classList.contains('on')) sfx.stamp(); }, 1050); $('jirei').classList.add('on'); $('jirei').scrollTop = 0; sfx.snare(); }
+function showLetter() { $('gogai').classList.remove('on'); const [a, b] = PL().letter; $('jbody').textContent = a; $('jwhy').textContent = b; $('jnote').textContent = inPl(day) === LASTP ? '就任式の会場は、まだ建っていません。' : ''; $('jto').src = `img/i_${['super', 'office', 'ryokan', 'airport', 'space', 'm5'][inPl(day)]}.webp`; $('jgo').textContent = PL().go; setTimeout(() => { if ($('jirei').classList.contains('on')) sfx.stamp(); }, 1050); $('jirei').classList.add('on'); $('jirei').scrollTop = 0; sfx.snare(); }
 $('ggo').onclick = showLetter;
-const GOGAI = [['コンビニ、更地に', '店員「ウホ」', 'コンビニ'], ['スーパーも更地に', '2軒目。店員「ウホ」', 'スーパー'], ['本社、ついに更地', '3棟目。部長「ウホ」', '本社ビル'], ['旅館、湯けむりに消える', '4棟目。番頭「ウホ」', '温泉旅館'], ['空港、空だけ残る', '5棟目。空港長「ウホ」', '空港']];
+const GOGAI = [['コンビニ、更地に', '店員「ウホ」', 'コンビニ'], ['スーパーも更地に', '2軒目。店員「ウホ」', 'スーパー'], ['本社、ついに更地', '3棟目。部長「ウホ」', '本社ビル'], ['旅館、湯けむりに消える', '4棟目。番頭「ウホ」', '温泉旅館'], ['空港、空だけ残る', '5棟目。空港長「ウホ」', '空港'], ['宇宙から着陸', '6棟目。船長「ウホ」', '宇宙ステーション']];
 function showNews() { // 翌朝の号外。写真は自分のプレイから
   const [a, b, c] = GOGAI[inPl(day)], cr = Object.entries(stats.cr || {}).filter(q => q[0] !== CRIME.wreck[0]).sort((p, q) => q[1] - p[1])[0], n = stats.n, ok = stats.ok; $('ghead').textContent = a; $('gsub').textContent = b;
   $('gtext').textContent = `きのう夕方、マンモス町の${c}が営業中に全壊した。けが人はいない。${ok ? `来店した${n}人のうち${ok}人は「注文はかなった」と話している` : '注文がかなった客は確認されていない'}。`; $('gtext2').textContent = `原因について${c}側は「主に『${cr ? cr[0] : '老朽化'}』だが、ほかにも全部ある」と説明した。店員にはこの日、${yen(pay)}の給料が支払われた。`;
@@ -2152,13 +2304,13 @@ function showNews() { // 翌朝の号外。写真は自分のプレイから
   if (inPl(day) === LASTP) loadImg('ending'); $('gogai').classList.add('on'); $('gogai').scrollTop = 0; sfx.paper(); setTimeout(() => { if ($('gogai').classList.contains('on')) sfx.slam(); }, calm ? 0 : 620);
 }
 // 本編のエンディング。スタッフロールのあとに一枚絵
-const CAST = [['f_me', '原始人', '本人'], ['f_sara', '会社員', 'バナナを頼んだだけの人'], ['f_baba', 'おばあさん', '一番動じなかった人'], ['f_hai', '配達員', '荷物は無事ではない'], ['f_rock', 'ロッカー', '音が小さいと言った人'], ['f_riki', '力士', 'ドスコイ担当'], ['f_nin', '忍者', 'だいたい避けた人'], ['f_ali', '宇宙人', '地球を誤解して帰った'], ['f_gho', '幽霊', '通りすがり'], ['f_goto', '強盗', '被害者'], ['f_rob', 'ロボット', '電気代は店持ち'], ['f_ric', '大富豪', '金で解決しなかった人'], ['f_perm', '特売の人', '卵を14個'], ['f_ol', '社員', '有給は残り40日'], ['f_bucho', '部長', '髪は自前と主張'], ['f_tetsu', '徹夜の社員', 'まだ寝ていない'], ['f_sha', '社長', '元'], ['f_okami', '女将', '最後まで会釈した人'], ['f_yukata', '浴衣の客', '湯冷めした人'], ['f_saru', 'サル', '唯一くつろいだ客'], ['f_kicho', '機長', '一度も飛ばなかった人'], ['f_hoan', '保安検査員', '全部没収した人'], ['f_kanko', '観光客', 'まだ迷っている人'], ['neko', '野良猫', '迷ってはいない'], ['mam0', 'マンモス', '社名の由来ではない'], ['chick', 'ひよこ', '建物5棟を破壊']];
+const CAST = [['f_me', '原始人', '本人'], ['f_sara', '会社員', 'バナナを頼んだだけの人'], ['f_baba', 'おばあさん', '一番動じなかった人'], ['f_hai', '配達員', '荷物は無事ではない'], ['f_rock', 'ロッカー', '音が小さいと言った人'], ['f_riki', '力士', 'ドスコイ担当'], ['f_nin', '忍者', 'だいたい避けた人'], ['f_ali', '宇宙人', '地球を誤解して帰った'], ['f_gho', '幽霊', '通りすがり'], ['f_goto', '強盗', '被害者'], ['f_rob', 'ロボット', '電気代は店持ち'], ['f_ric', '大富豪', '金で解決しなかった人'], ['f_perm', '特売の人', '卵を14個'], ['f_ol', '社員', '有給は残り40日'], ['f_bucho', '部長', '髪は自前と主張'], ['f_tetsu', '徹夜の社員', 'まだ寝ていない'], ['f_sha', '社長', '元'], ['f_okami', '女将', '最後まで会釈した人'], ['f_yukata', '浴衣の客', '湯冷めした人'], ['f_saru', 'サル', '唯一くつろいだ客'], ['f_kicho', '機長', '一度も飛ばなかった人'], ['f_hoan', '保安検査員', '全部没収した人'], ['f_kanko', '観光客', 'まだ迷っている人'], ['f_sencho', '前の船長', '一番に脱出した人'], ['f_uchu', '宇宙飛行士', '訓練には無かった人'], ['f_hakase', '博士', '実験は全部成功した人'], ['neko', '野良猫', '迷ってはいない'], ['mam0', 'マンモス', '社名の由来ではない'], ['chick', 'ひよこ', '建物6棟を破壊']];
 let endT = 0;
 function showEnding() {
   const z = $('eroll'), el = (t0, c, s0) => { const e = document.createElement(t0); if (c) e.className = c; if (s0 !== undefined) e.textContent = s0; return e; }, img = n => { const i = el('img'); i.src = `img/${n}.webp`; i.alt = ''; return i; }, sec = s0 => z.append(el('h3', '', s0)); z.textContent = ''; loadImg('ending'); $('efin').classList.remove('on'); $('ending').classList.remove('fin');
-  z.append(img('logo')); z.append(el('p', 'lead', '建物を5つ失い、社長になった。')); sec('出演'); const u = el('ul'); for (const [k, a, b] of CAST) { const li = el('li'); li.append(img(k), el('b', '', a), el('span', '', b)); u.append(li); } z.append(u);
-  sec('建物'); for (const [k, a, b] of [['shop', 'コンビニ', '享年7日'], ['super', 'スーパー', '享年3日'], ['office', '本社ビル', '享年3日'], ['ryokan', '温泉旅館', '享年3日'], ['airport', '空港', '享年3日']]) { const p = el('p', 'bld'); p.append(img('i_' + k), el('b', '', a), el('span', '', b)); z.append(p); }
-  let B = PLACE.map(() => 0); try { B = B.map((_, i) => i).map(i => +localStorage.getItem('genshi-best' + (i || '')) || 0); } catch { } sec('あなたの記録'); [['コンビニの最高給料', yen(B[0])], ['スーパーの最高給料', yen(B[1])], ['オフィスの最高給料', yen(B[2])], ['温泉旅館の最高給料', yen(B[3])], ['空港の最高給料', yen(B[4])], ['やらかし図鑑', `${ZU.size}/${zTotal()}`], ['お題の肉', `${odSum()}/${OD.length * 3}`]].forEach(([a, b]) => { const p = el('p', 'rec'); p.append(el('span', '', a), el('b', '', b)); z.append(p); });
+  z.append(img('logo')); z.append(el('p', 'lead', '建物を6つ失い、社長になった。')); sec('出演'); const u = el('ul'); for (const [k, a, b] of CAST) { const li = el('li'); li.append(img(k), el('b', '', a), el('span', '', b)); u.append(li); } z.append(u);
+  sec('建物'); for (const [k, a, b] of [['shop', 'コンビニ', '享年7日'], ['super', 'スーパー', '享年3日'], ['office', '本社ビル', '享年3日'], ['ryokan', '温泉旅館', '享年3日'], ['airport', '空港', '享年3日'], ['space', '宇宙ステーション', '享年3日']]) { const p = el('p', 'bld'); p.append(img('i_' + k), el('b', '', a), el('span', '', b)); z.append(p); }
+  let B = PLACE.map(() => 0); try { B = B.map((_, i) => i).map(i => +localStorage.getItem('genshi-best' + (i || '')) || 0); } catch { } sec('あなたの記録'); [['コンビニの最高給料', yen(B[0])], ['スーパーの最高給料', yen(B[1])], ['オフィスの最高給料', yen(B[2])], ['温泉旅館の最高給料', yen(B[3])], ['空港の最高給料', yen(B[4])], ['宇宙の最高給料', yen(B[5])], ['やらかし図鑑', `${ZU.size}/${zTotal()}`], ['お題の肉', `${odSum()}/${OD.length * 3}`]].forEach(([a, b]) => { const p = el('p', 'rec'); p.append(el('span', '', a), el('b', '', b)); z.append(p); });
   sec('監督'); { const d = el('div', 'ten'); const c = el('canvas'), q = c.getContext('2d'); c.width = 460; c.height = 680; if (IMG.ten_0 && IMG.ten_0.width) { q.translate(230, 300); q.rotate(Math.PI); q.scale(2, 2); q.drawImage(IMG.ten_0, -115, -190, 230, 340); face(q, { who: 'ten', b: { angle: Math.PI, position: { x: 0, y: 0 } }, bob: 1, pat: 30 }, true); } d.append(c); z.append(d, el('b', '', '店長'), el('p', '', '最後まで逆さだった')); } z.append(el('p', 'note', 'この作品で壊れた物は、\nすべて本当に壊れました。')); z.append(el('p', 'note', '保険は、入っていませんでした。'));
   $('ending').classList.add('on'); z.parentNode.scrollTop = 0; SND.on(); SND.level(0); SND.tune('ending'); try { localStorage.setItem('genshi-end', '1'); } catch { } $('ebtn').hidden = false; clearTimeout(endT); z.style.animation = 'none'; const H0 = z.offsetHeight + z.parentNode.clientHeight; void z.offsetWidth; const sec0 = clamp(H0 / 78, 24, 62); z.style.animation = ''; z.style.setProperty('--d', sec0 + 's'); if (!calm) endT = setTimeout(endPic, sec0 * 1000 - 900);
 }
@@ -2169,10 +2321,11 @@ try { $('ebtn').hidden = !localStorage.getItem('genshi-end'); } catch { }
 const DAYIC = [['bento', 'register', 'cola', 'copier'], ['kara', 'softc', 'bana', 'f_riki', 'neko'], ['niku', 'fan', 'f_nin', 'mam0'], ['ufo', 'f_ali', 'gacha', 'heli', 'neko'], ['mag', 'age', 'fry', 'f_gho'], ['kuji', 'atm', 'f_rob', 'f_ric', 'neko'], ['i_ruin', 'mam0', 'ufo', 'f_ric', 'neko'],
   ['tama', 'shoku', 'cart', 'f_perm'], ['tuna', 'yasai', 'robo', 'cart'], ['kusu', 'suika', 'mam0', 'cart', 'i_ruin'], ['tel', 'hanko', 'pc', 'f_bucho'], ['jihan', 'water', 'f_tetsu', 'f_nin'], ['kinko', 'kin', 'f_rob', 'f_sha', 'i_ruin'],
   ['yubune', 'onta', 'gyunyu', 'f_yukata'], ['takkyu', 'zen', 'tanuki', 'f_saru'], ['massage', 'makura', 'mam0', 'f_okami', 'i_ruin'],
-  ['suit', 'panel', 'xray', 'f_kanko'], ['mokei', 'hanko', 'kinai', 'f_hoan'], ['engine', 'hiko', 'mam0', 'f_kicho', 'i_ruin']];
+  ['suit', 'panel', 'xray', 'f_kanko'], ['mokei', 'hanko', 'kinai', 'f_hoan'], ['engine', 'hiko', 'mam0', 'f_kicho', 'i_ruin'],
+  ['sosa', 'pouch', 'helm', 'f_uchu'], ['ueki2', 'sanso', 'tape', 'f_hakase'], ['chikyu', 'antena', 'mam0', 'f_sencho', 'i_ruin']];
 $('spb').onclick = () => { const n = odSum(), can = SPEC.filter(q => n >= q[0]).length; if (can < 2) { sfx.pop(); $('dadd').textContent = `お題で肉を集めると、${SPEC[1][1]}ができる`; return; } spec = (spec + 1) % can; sfx.pop(); setDay(day); };
 $('odb').onclick = () => { $('odl').classList.contains('on') ? $('odl').classList.remove('on') : odCard(4.5); };
-const CATCH = ['やり方は全部まちがい。結果だけ合っている。', 'カートは乗り物ではない。らしい。', 'ハンコは押すものではない。叩くもの。', '湯かげんは見ていない。湯かさだけ。', '荷物は届ける。どこかへは。'];
+const CATCH = ['やり方は全部まちがい。結果だけ合っている。', 'カートは乗り物ではない。らしい。', 'ハンコは押すものではない。叩くもの。', '湯かげんは見ていない。湯かさだけ。', '荷物は届ける。どこかへは。', '重力は、あとで付けます。'];
 let REC = {}; try { REC = JSON.parse(localStorage.getItem('genshi-days')) || {}; } catch { }
 function saveDay(d, p) { REC[d] = Math.max(REC[d] || 0, Math.round(p)); try { localStorage.setItem('genshi-days', JSON.stringify(REC)); } catch { } }
 const medal = (d, p) => { const R = RANK[inPl(d)], i = R.length - 1 - [...R].reverse().findIndex(q => p >= q[0]); return [`i_m${i + 1}`, R[i][1].replace(/に(昇進|就任)$/, '')]; };
@@ -2241,7 +2394,7 @@ addEventListener('keydown', e => { if (!$('zukan').classList.contains('on')) ret
 const HOW = {
   verbs: { hit: '機械の中身が客へ飛ぶ。3回で爆発', bite: '機械が暴走する。食べ物なら食べる', toss: '押してつかみ、もう一度押した所へ', rub: '温める。弁当は2回で燃える', roar: '前にいる客も商品も吹き飛ばす', wear: '9秒かぶる。物によって力が出る' },
   pay: [['i_boom', '先にやらかす', '注文がかなうまでに起きた騒ぎが「ひどさ」。多いほど高給料'], ['i_star', '大惨事ボーナス', 'ひどさ×15で1.2倍、×30で1.5倍、×50で2倍'], ['i_money', '怒らせずに続ける', '1人続くごとに+5%。最大+50%'], ['i_rain', '雨乞い', 'やらかすと右のボタンがたまる。満タンで店内に嵐'], ['i_fire', '連鎖', '間を空けずにやらかすと伸びる。8連鎖からボーナス。伸びるほど時間が短くなる'], ['meat', '今日のお題', '1日3つ。達成すると肉がもらえる。貯まると特別勤務ができる']],
-  place: [['i_shop', 'コンビニ', '客は1人ずつ。それぞれの注文をかなえる'], ['i_super', 'スーパー', '行列で来る。ひどさは最後の客までたまる。ボーナスは×20、×45、×80から。全員かなえると、くす玉が割れて+20%'], ['i_office', 'オフィス', 'ひどさの代わりに株価。手を止めると下がる。高いうちにかなえる。大暴落の間は、やらかしが2倍'], ['i_ryokan', '温泉旅館', '叩くほど湯がたまり、物が浮く。湯が深いほど高給料、満タンで2倍。あふれると全部流れて、湯は空になる'], ['i_airport', '空港', '叩くほどベルトが速くなり、物も客も一周する。速いほど高給料、最高2倍。限界を超えると暴走して止まる']],
+  place: [['i_shop', 'コンビニ', '客は1人ずつ。それぞれの注文をかなえる'], ['i_super', 'スーパー', '行列で来る。ひどさは最後の客までたまる。ボーナスは×20、×45、×80から。全員かなえると、くす玉が割れて+20%'], ['i_office', 'オフィス', 'ひどさの代わりに株価。手を止めると下がる。高いうちにかなえる。大暴落の間は、やらかしが2倍'], ['i_ryokan', '温泉旅館', '叩くほど湯がたまり、物が浮く。湯が深いほど高給料、満タンで2倍。あふれると全部流れて、湯は空になる'], ['i_airport', '空港', '叩くほどベルトが速くなり、物も客も一周する。速いほど高給料、最高2倍。限界を超えると暴走して止まる'], ['i_space', '宇宙ステーション', '機械を叩くと重力が切れ、もう一度叩くと全部落ちる。長く浮かせるほど高給料、最高2倍。壁の穴は、大きい物か客でふさぐ']],
   ctl: [['i_hit', '叩く向き', '機械の中身は客のほうへ飛ぶ。端を押すと反対へ'], ['i_toss', '狙って投げる', 'つかんだ後、押したまま動かすと軌道が見える。離すと投げる'], ['i_clock', '先に押す', '動いている間に押した分も、1つだけ覚えている']]
 };
 function showHow() {
@@ -2258,7 +2411,7 @@ $('endless').onclick = () => { sfx.stamp(); enGo(); };
 $('daily').onclick = () => { sfx.stamp(); dailyGo(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('title').classList.contains('on')) dailyBtn(); }); // 日付が変わっていたら出し直す
 $('hagain').onclick = () => { if (!sets[0] || !sets[0].ok) return; try { localStorage.removeItem('genshi-tut'); } catch { } hideHow(); setDay(0); begin(); };
-PLACE.forEach((q, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="img/i_${TUNE[i]}.webp" alt="">`; b.append(mkEl('span', '', q.n), document.createElement('small')); b.setAttribute('aria-label', q.n); b.onclick = () => { if (inPl(day) !== i) { const L = DAYS.map((_, j) => j).filter(j => inPl(j) === i); pickDay(L.find(j => !(j in REC)) ?? L[0]); } }; $('places').append(b); });
+PLACE.forEach((q, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="img/i_${TUNE[i]}.webp" alt="">`; b.append(mkEl('span', '', q.tab || q.n), document.createElement('small')); b.setAttribute('aria-label', q.n); b.onclick = () => { if (inPl(day) !== i) { const L = DAYS.map((_, j) => j).filter(j => inPl(j) === i); pickDay(L.find(j => !(j in REC)) ?? L[0]); } }; $('places').append(b); });
 for (const q of PLACE) { const i = new Image(); i.src = `img/title_${q.bg}.webp`; } // 切りかえ用に先読み
 $('zbtn').onclick = () => showZ(0); $('zbtn2').onclick = $('enew').onclick = () => showZ(found && found.length ? -1 : 0); $('zclose').onclick = () => $('zukan').classList.remove('on'); try { setDay(+localStorage.getItem('genshi-day') || 0); } catch { setDay(0); } addEventListener('resize', size); new ResizeObserver(size).observe($('stage'));
 
@@ -2270,8 +2423,8 @@ function tick(dt) { // dt 秒だけ進める
 }
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!window.__stop) { if (eng && !helpOn() && !($('title').classList.contains('on'))) { if ($('end').classList.contains('on')) playCam(dt); else { tick(dt); draw(); } } } requestAnimationFrame(frame); }
 // キャンバスの文字は、使う字を先に読み込まないと書体がそろわない
-const TEXT = [...new Set(['ベルト暴走中逆回転没収ピンポーンプシュー出発到着キーーーンガガガガガ0123456789kgモゴモゴお預かりします空港長は新人乗り遅れ注意全便欠航中館内放送飛行機が通りますベルトが限界です。つかまってください安全装置が働きました。いま', '二番もお願い開館閉館湯かさ給料倍排水中足腰肩満一番風呂は誰卓球大会会場大宴会場入口館内放送床から湯が出ます仕様栓抜けました流れてくださいお返しスポンやったな？ブルブルフカふかホゲ〜♪球ウキーッ女将', '終わらない勤務模様替え！人さばいたクビまであと回店長の機嫌が直った怒らせる今のは見なかった次だよ？', ...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
+const TEXT = [...new Set(['フワッズシーーンドスンベリッペタッスポッギュムッアッただいまニョキッガブッガシッモシモシウホ？ピポパ差し入れチーズではない回目ドスーーン浮き重すぎ発射消灯ゴゴゴゴ重力は不安定壁に寄るな本日帰還船内放送隕石が当たります窓が1つ増えました穴はテープで直しました重力を戻しすぎました', 'ベルト暴走中逆回転没収ピンポーンプシュー出発到着キーーーンガガガガガ0123456789kgモゴモゴお預かりします空港長は新人乗り遅れ注意全便欠航中館内放送飛行機が通りますベルトが限界です。つかまってください安全装置が働きました。いま', '二番もお願い開館閉館湯かさ給料倍排水中足腰肩満一番風呂は誰卓球大会会場大宴会場入口館内放送床から湯が出ます仕様栓抜けました流れてくださいお返しスポンやったな？ブルブルフカふかホゲ〜♪球ウキーッ女将', '終わらない勤務模様替え！人さばいたクビまであと回店長の機嫌が直った怒らせる今のは見なかった次だよ？', ...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
 const fontsReady = Promise.race([Promise.all([`400 40px "Dela Gothic One"`, `800 35px "M PLUS Rounded 1c"`].map(q => document.fonts.load(q, TEXT))).catch(() => 0), new Promise(r => setTimeout(r, 4000))]);
-loadImg('i_ruin'); loadSet(0); loadSet(inPl(day)); Promise.all([sets[0], sets[inPl(day)], fontsReady]).then(() => { for (const n of ['p_thigh', 'p_shin', 'p_arm']) { vr(n, 'dark'); vr(n, 'ink'); } booted = 1; reset(); size(); startLabel(); requestAnimationFrame(frame); loadSet(1).then(() => loadSet(2)).then(() => loadSet(3)).then(() => loadSet(4)); });
-window.__g = { get kb() { return kb; }, kuAdd, kuLoop, get yu() { return yu; }, yuAdd, yuFlood, YUMAX, get WAL() { return WAL; }, got,  get en() { return en; }, set en1(v) { Object.assign(en, v); },  makeToday, dailyGo, get daily() { return { today, DL, spec, evs, HOME, day }; },  win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };
+loadImg('i_ruin'); loadSet(0); loadSet(inPl(day)); Promise.all([sets[0], sets[inPl(day)], fontsReady]).then(() => { for (const n of ['p_thigh', 'p_shin', 'p_arm']) { vr(n, 'dark'); vr(n, 'ink'); } booted = 1; reset(); size(); startLabel(); requestAnimationFrame(frame); loadSet(1).then(() => loadSet(2)).then(() => loadSet(3)).then(() => loadSet(4)).then(() => loadSet(5)); });
+window.__g = { get zg() { return zg; }, ucToggle, ucHole, ucSeal, get kb() { return kb; }, kuAdd, kuLoop, get yu() { return yu; }, yuAdd, yuFlood, YUMAX, get WAL() { return WAL; }, got,  get en() { return en; }, set en1(v) { Object.assign(en, v); },  makeToday, dailyGo, get daily() { return { today, DL, spec, evs, HOME, day }; },  win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };
 }
