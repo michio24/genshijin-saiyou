@@ -1,0 +1,9 @@
+# OSやエディタが作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+# 一時ファイルと手作業の控え
+*.bak
+*.tmp
+*.log
