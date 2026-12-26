@@ -1823,7 +1823,7 @@ function showHow() {
   const sec = (name, cls, rows) => { z.append(el('h3', '', name)); const u = el('ul', cls); for (const [ic, a, b, k] of rows) { const li = el('li'), d = el('div'); d.append(el('b', '', a), el('span', '', b)); li.append(img(ic), d); if (k) li.append(el('kbd', '', k)); u.append(li); } z.append(u); };
   sec('まずはこれだけ', 'flow', [['f_baba', '注文を聞く', '吹き出しに出る'], ['i_hit', '技を選ぶ', '画面の下の6つ'], ['microwave', '物か客を押す', '原始人が動く'], ['i_money', 'かなえば給料', 'やり方は問わない']]);
   sec('6つの技', 'vb', Object.entries(HOW.verbs).map(([k, s], i) => ['i_' + k, VERB[k], s, i + 1])); sec('給料の増やし方', '', HOW.pay); sec('職場のちがい', 'three', HOW.place); sec('うまくなるコツ', 'three', HOW.ctl);
-  z.append(el('p', 'keys', 'キーボードでは、数字の1〜8で技、9で雨乞い。')); $('hagain').hidden = run; $('hclose').textContent = run ? 'つづける' : '閉じる'; aim = null; $('help').classList.add('on'); $('help').scrollTop = 0; $('hclose').focus({ preventScroll: true });
+  z.append(el('p', 'keys', 'キーボードでは、数字の1〜6で技、9で雨乞い。')); $('hagain').hidden = run; $('hclose').textContent = run ? 'つづける' : '閉じる'; aim = null; $('help').classList.add('on'); $('help').scrollTop = 0; $('hclose').focus({ preventScroll: true });
 }
 const hideHow = () => $('help').classList.remove('on'), helpOn = () => $('help').classList.contains('on');
 $('hbtn').onclick = $('hbtn2').onclick = showHow; $('hclose').onclick = hideHow; $('cskip').onclick = () => lesEnd(1);
