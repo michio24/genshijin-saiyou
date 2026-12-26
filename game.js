@@ -168,7 +168,7 @@ function reset() {
   cam = { z: 1, x: 470, y: 600, t: 0, tz: 1 }; cut = null; mgr = null; adoor = tdoor = 0; slow = 0; amb = newAmb(); mark = aim = null;
   layout(); HOME.forEach(h => spawn(...h)); petsIn(); if (D0().robo) spawn('robo', 420, FLOOR); ev = null; evs = shuf(D0().ev).slice(0, 3).map((k, i) => [rnd(125, 150) - i * 55, k]); beams = []; found = []; ufo = null;
   Events.on(eng, 'collisionStart', e => e.pairs.forEach(collide));
-  cust = null; clock = 180; pay = 0; hid = D0().mode === 'kabu' ? 5 : 0; $('unit').textContent = PL().unit; $('hic').src = `img/i_${D0().mode === 'kabu' ? 'office' : 'boom'}.webp`; $('tlab').textContent = '閉店まで'; custN = 0; settle = 0; lastRestock = 0; stats = { n: 0, ok: 0, combo: 0 }; chN = 0; chT = 0; odRun = 0; odT = .4; specT = 4; $('chain').className = ''; best = []; ring = []; ringT = 0; raw = null; rawL = [];
+  cust = null; clock = got('toke') ? 195 : 180; pay = 0; hid = D0().mode === 'kabu' ? 5 : 0; $('unit').textContent = PL().unit; $('hic').src = `img/i_${D0().mode === 'kabu' ? 'office' : 'boom'}.webp`; $('tlab').textContent = '閉店まで'; custN = 0; settle = 0; lastRestock = 0; stats = { n: 0, ok: 0, combo: 0 }; chN = 0; chT = 0; odRun = 0; odT = .4; specT = 4; $('chain').className = ''; best = []; ring = []; ringT = 0; raw = null; rawL = [];
   fillQueue();
   news = null; newsN = 0; kusuT = 0; les = null; lesFin = 0; coach(''); if (!day && !learned()) { les = { n: 0, t: 0, idle: 0, left: 120, used: [], bad: 0, tg: null }; queue = queue.filter(q => !LES.some(l => l[0] === q)); }
   $('pay').textContent = yen(0); setHid();
@@ -1239,7 +1239,7 @@ function moveSp(m, dt, T) { // 新しい技のからだの動き
   return 0;
 }
 function extras(dt) { // 毎コマの追加処理
-  yuStep(dt); kuStep(dt); ucStep(dt); stormStep(dt); hatStep(me, dt); chainStep(dt); specStep(dt); for (const c of line) if (c.zapT > 0) c.zapT -= dt;
+  yuStep(dt); kuStep(dt); ucStep(dt); gearStep(dt); stormStep(dt); hatStep(me, dt); chainStep(dt); specStep(dt); for (const c of line) if (c.zapT > 0) c.zapT -= dt;
   evStep(dt); const m = me; for (const k of ['fireT', 'giant', 'helium', 'magT']) m[k] = Math.max(0, m[k] - dt); m.gs += ((m.giant > 0 ? 1.42 : 1) - m.gs) * .12;
   if (m.fireT > 0 && m.st !== 'blown') breathe(m.x + m.dir * 62 * m.gs, m.y - 255 * m.gs, m.dir, null); if (m.magT > 0) pull(m.x, m.y - 190, null);
   for (const b of beams) b.t += dt; beams = beams.filter(b => b.t < .28);
@@ -1553,7 +1553,7 @@ function stepCust(c, dt) {
     c.ft -= dt; c.shock = 1; const g0 = eng.gravity.y * eng.gravity.scale; Body.applyForce(b, b.position, { x: Math.sin(t * 1.7) * b.mass * .00012, y: -b.mass * g0 * (b.position.y > 230 ? 1.22 : .9) }); Body.setVelocity(b, { x: b.velocity.x * .98, y: b.velocity.y * .96 }); if (c.ft <= 0) { c.st = 'tumble'; c.still = 0; c.gsT = 1; }
   } else if (c.st === 'defl') { // しぼんで飛び回る
     c.ft -= dt; c.shock = 1; c.da = (c.da || 0) + rnd(-.5, .5); const a = c.ft * 7 + c.da; Body.setVelocity(b, { x: Math.cos(a) * 17, y: Math.sin(a) * 15 - 1 }); Body.setAngle(b, a + Math.PI / 2); P(b.position.x, b.position.y, -Math.cos(a) * 6, -Math.sin(a) * 6, 'steam', .5, 15); if (rnd() < .3) sfx.gas(); if (c.ft <= 0) { c.st = 'tumble'; c.still = 0; c.gsT = 1; }
-  } else if (c.st === 'enter') { Body.setVelocity(b, { x: -5, y: b.velocity.y }); if ((c.et = (c.et || 0) + dt) > 2.5) b.collisionFilter.mask = 1; if (b.position.x < c.hx + 2) { b.collisionFilter.mask = c.who === 'gho' ? 1 : 1 | 2 | 8; c.st = 'wait'; Body.setVelocity(b, { x: 0, y: 0 }); } }
+  } else if (c.st === 'enter') { Body.setVelocity(b, { x: got('pass') ? -9 : -5, y: b.velocity.y }); if ((c.et = (c.et || 0) + dt) > 2.5) b.collisionFilter.mask = 1; if (b.position.x < c.hx + 2) { b.collisionFilter.mask = c.who === 'gho' ? 1 : 1 | 2 | 8; c.st = 'wait'; Body.setVelocity(b, { x: 0, y: 0 }); } }
   else if (c.st === 'wait') { Body.setAngle(b, b.angle * .8); const dx = c.hx - b.position.x; Body.setVelocity(b, { x: Math.abs(dx) > 14 ? clamp(dx * .08, -4.5, 4.5) : b.velocity.x * .7, y: b.velocity.y }); }
   else if (c.st === 'tumble') { if (Math.hypot(b.velocity.x + (b.position.y > 700 ? kb.v : 0), b.velocity.y) < 1.2) c.still += dt; else c.still = 0; if (c.still > .6) { c.st = 'up'; Body.setInertia(b, Infinity); Body.setAngularVelocity(b, 0); } if (b.position.x > 930) Body.setPosition(b, { x: 928, y: b.position.y }); }
   else if (c.st === 'up') { const a = Math.round(b.angle / (2 * Math.PI)) * 2 * Math.PI; Body.setAngle(b, b.angle + (a - b.angle) * .16); if (b.position.y > FLOOR - 141) Body.setPosition(b, { x: b.position.x, y: FLOOR - 141 }); if (Math.abs(a - b.angle) < .04) { Body.setAngle(b, 0); c.sv = -.1; if (c.soot > .6 && !c.pan) { c.pan = 1; c.st = 'panic'; c.pt = 0; } else c.st = 'wait'; } }
@@ -1592,6 +1592,7 @@ function stepCust(c, dt) {
   if (c.id === 'cola' && c.colaN >= 5) done('コーラは浴びた');
   if (c.id === 'rob' && c.ko >= 4) done('防犯に成功した');
   if (c.st !== 'enter' && c.st !== 'held' && !lesHold()) { c.pat -= dt * (1 - .45 * (c.wet || 0)); if (c.pat < 9 && c.st === 'wait' && (c.bob * 3 | 0) !== ((c.bob - dt) * 3 | 0)) { sfx.step(); c.sv = .05; } }
+  if (c.pat <= 0 && got('chaga') && !stats.cha) { stats.cha = 1; c.pat = 14; c.max = Math.max(c.max, 14); c.nag = t + 1.8; c.nagS = 'お茶だけなら'; sfx.pon(); pop('まあまあ、お茶でも', clamp(b.position.x, 220, 700), b.position.y - 330, '#ffe27a', 44); fan(b.position.x, b.position.y - 120, 8, 4, 'steam', 1, 18); }
   if (c.pat <= 0) { c.lost = 1; if (spec === ENDLESS) enMiss(c); stats.combo = 0; c.face = 'mad'; sfx.ng(); hint(''); if (c.id === 'rob') { const l = Math.round(pay * .2 / 100) * 100; pay -= l; $('pay').textContent = yen(pay); pop('売上を持っていかれた', 560, 420, '#ff8a70', 48); } else pop('もういいです', clamp(b.position.x, 200, 700), 420, '#ff8a70', 52); leave(c); }
 }
 
@@ -1652,7 +1653,7 @@ function step(dt) {
   const near = line.some(c => { const x = c.b.position.x; return x > 760 && x < 1060 && (c.st === 'enter' || c.st === 'leave' || x > 870); }); adoor += ((near ? 1 : 0) - adoor) * .16; const tn = line.some(c => (c.inToilet && c.suck < .42) || (c.id === 'toilet' && !c.won && c.b.position.x < 330)); tdoor += ((tn ? 1 : 0) - tdoor) * (tn ? .25 : .5);
   ambStep(dt);
   if (run) {
-    if (!fin && !lesHold() && spec !== ENDLESS) clock -= dt; lesStep(dt); if (les) les.idle += dt; aidStep(dt); const s = Math.max(0, Math.ceil(fin ? 24 - fin.t : clock)); if (spec === ENDLESS) enHud(); else { const v = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; if ($('time').textContent !== v) { $('time').textContent = v; $('tbar').style.setProperty('--p', s / (fin ? 24 : 180)); $('tbox').classList.toggle('low', !!fin || s <= 30); } }
+    if (!fin && !lesHold() && spec !== ENDLESS) clock -= dt; lesStep(dt); if (les) les.idle += dt; aidStep(dt); const s = Math.max(0, Math.ceil(fin ? 24 - fin.t : clock)); if (spec === ENDLESS) enHud(); else { const v = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; if ($('time').textContent !== v) { $('time').textContent = v; $('tbar').style.setProperty('--p', Math.min(1, s / (fin ? 24 : 180))); $('tbox').classList.toggle('low', !!fin || s <= 30); } }
     if (clock <= 0 && !fin && !line.some(c => c.settle > 0)) { if (D0().last) startFin(); else if (clock > -12 && line.some(c => !c.won && !['leave', 'enter'].includes(c.st))) { if ($('tlab').textContent !== '残業中') { $('tlab').textContent = '残業中'; hint('閉店！ でも、いる客だけは相手をする'); later(2.5, () => hint('')); } } else end(); }
   }
 }
@@ -2140,7 +2141,20 @@ const ITEMS = [
   { id: 'ame', n: '客に配るアメ', y: 250000, t: 'help', ic: 'ame', s: '客の我慢が6秒のびる' },
   { id: 'taiko', n: '雨乞いの太鼓', y: 300000, t: 'help', ic: 'taiko', s: '雨乞いが1.5倍はやくたまる' },
   { id: 'kin', n: '金の毛皮', y: 500000, t: 'fuku', ic: 'kin_front', s: '重い。値段も重い' },
-  { id: 'haku', n: '全身金箔', y: 2000000, t: 'fuku', ic: 'zou', s: '像ではない。本人' }];
+  { id: 'haku', n: '全身金箔', y: 2000000, t: 'fuku', ic: 'zou', s: '像ではない。本人' },
+  // 温泉旅館・空港・宇宙ステーションの品
+  { id: 'tenu', n: '頭にのせる手ぬぐい', y: 70000, t: 'head', ic: 'tenu', s: '落とさない。湯には入っていない' },
+  { id: 'hap', n: '番頭のはっぴ', y: 130000, t: 'fuku', ic: 'hap_front', s: '背中に「湯」。番頭だった証拠' },
+  { id: 'tanu', n: 'たぬきの置物', y: 140000, t: 'gear', ic: 'tanuki', s: '叩くと別の物に化ける。返品できない' },
+  { id: 'chaga', n: 'お茶と温泉まんじゅう', y: 280000, t: 'help', ic: 'chaga', s: '怒って帰る客を、1日1人だけ引き止める' },
+  { id: 'bou', n: '機長の帽子', y: 180000, t: 'head', ic: 'bou_f', s: '飛ぶ資格は付いていない' },
+  { id: 'pil', n: '機長の制服', y: 350000, t: 'fuku', ic: 'pil_front', s: 'そでは無い。機長の自覚も無い' },
+  { id: 'hikoki', n: '店内を飛ぶ飛行機', y: 220000, t: 'gear', ic: 'mokei', s: 'ときどき勝手に離陸する。着陸はしない' },
+  { id: 'pass', n: '優先搭乗券', y: 350000, t: 'help', ic: 'pass', s: '客が小走りで入ってくる' },
+  { id: 'omet', n: '宇宙ヘルメット', y: 300000, t: 'head', ic: 'omet_f', s: '前は開いている。意味は無い' },
+  { id: 'spc', n: '宇宙服', y: 900000, t: 'fuku', ic: 'spc_front', s: '腕と足は宇宙に出せない' },
+  { id: 'juu', n: '重力のスイッチ', y: 450000, t: 'gear', ic: 'juu', s: 'ときどき勝手に切れて、全部浮く' },
+  { id: 'toke', n: '宇宙時間の時計', y: 700000, t: 'help', ic: 'toke', s: '閉店が15秒おそくなる' }].sort((a, b) => a.y - b.y), FUKU = ITEMS.filter(q => q.t === 'fuku' && q.id !== 'haku').map(q => q.id);
 let WAL = null; try { WAL = JSON.parse(localStorage.getItem('genshi-wallet')); } catch { } // { y:財布, own:持ち物, on:使っている物 }
 if (!WAL || !Array.isArray(WAL.own) || !Array.isArray(WAL.on)) { WAL = { y: 0, own: [], on: [] }; try { WAL.y = Object.values(JSON.parse(localStorage.getItem('genshi-days')) || {}).reduce((s, v) => s + (+v || 0), 0); } catch { } } // これまでの日の最高給料は、最初から財布に入れておく
 const walSave = () => { try { localStorage.setItem('genshi-wallet', JSON.stringify(WAL)); } catch { } }, item = id => ITEMS.find(q => q.id === id);
@@ -2148,21 +2162,31 @@ let tryOn = null; // 試着中の物
 const wears = id => tryOn && tryOn.t === item(id).t ? tryOn.id === id : WAL.on.includes(id);
 function got(id) { return WAL.on.includes(id) && spec !== DAILY && !(spec === ENDLESS && item(id).t === 'help'); } // 腕くらべでは効かない
 const goldK = () => wears('haku') ? 'gold' : '';
-const wearOf = n => { for (const k of ['sei', 'kin']) if (wears(k) && IMG[`${k}_${n}`] && IMG[`${k}_${n}`].width) return `${k}_${n}`; return n; };
-function wearLoad() { for (const k of ['sei', 'kin']) if (wears(k)) for (const n of ['front', 'back', 'p_torso']) loadImg(`${k}_${n}`); if (wears('mega')) loadImg('mega'); if (wears('zura')) loadImg('zura'); }
+const wearOf = n => { for (const k of FUKU) if (wears(k) && IMG[`${k}_${n}`] && IMG[`${k}_${n}`].width) return `${k}_${n}`; return n; };
+function wearLoad() { for (const k of FUKU) if (wears(k)) for (const n of ['front', 'back', 'p_torso']) loadImg(`${k}_${n}`); for (const k of ['bou', 'omet']) if (wears(k)) for (const v of ['f', 's', 'b']) loadImg(`${k}_${v}`); if (wears('tenu')) loadImg('tenu'); if (wears('mega')) loadImg('mega'); if (wears('zura')) loadImg('zura'); }
 function headOn(g, v) { // 頭につける物。座標は元絵の画素
   if (wears('zura') && IMG.zura && IMG.zura.width) { const [x, y, w] = { side: [30, -14, 250], front: [82, -16, 270], back: [74, -16, 270] }[v]; g.drawImage(IMG.zura, x, y, w, w * .5); }
+  const HAT = { tenu: { front: ['', 214, 30, 170], back: ['', 212, 30, 170], side: ['', 168, 26, 150] }, bou: { front: ['_f', 214, 36, 262], back: ['_b', 212, 40, 262], side: ['_s', 142, 34, 272] }, omet: { front: ['_f', 214, 140, 372], back: ['_b', 212, 140, 372], side: ['_s', 158, 136, 330] } }; // [絵, 中心x, 中心y, 幅]
+  for (const k in HAT) if (wears(k)) { const [s, x, y, w] = HAT[k][v], I = IMG[k + s]; if (I && I.width) { const h1 = w * I.height / I.width; g.drawImage(I, x - w / 2, y - h1 / 2, w, h1); } }
   if (!wears('mega')) return; if (v === 'front') { const I = IMG.mega; if (I && I.width) { const w = 172; g.drawImage(I, 217 - w / 2, 160 - w * I.height / I.width / 2, w, w * I.height / I.width); } }
   else if (v === 'side') { g.save(); g.lineCap = 'round'; g.strokeStyle = '#17120f'; g.lineWidth = 11; g.beginPath(); g.moveTo(84, 146); g.lineTo(178, 160); g.stroke(); g.fillStyle = '#17120f'; g.beginPath(); g.roundRect(38, 124, 54, 58, 20); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(56, 139, 9, 5, -.5, 0, 7); g.fill(); g.restore(); }
 }
-function petsIn() { // ひよこと猫を店に入れる
+let juu = { n: 0, on: 0 }, hikT = 0;
+function gearStep(dt) { // 勝手に飛ぶ飛行機と、勝手に切れる重力
+  const ok = run && !fin && !les; if (ok && got('hikoki') && (hikT -= dt) <= 0) { hikT = 20; const o = objs.find(o => o.kind === 'mokei') || spawn('mokei', 470, 230); if (o !== me.hold && o !== me.hat) { const d = rnd() < .5 ? 1 : -1; o.fly = 3.6; o.fa = d > 0 ? -.6 : Math.PI + .6; o.fs = d; o.wasThrown = 1; sfx.jet(o.b.position.x); } } // 自分で叩いていないので図鑑には数えない
+  if (ucOn() || !got('juu')) return; const q = juu, out = o => o === me.hold || o === me.hat || o.b.isStatic || (o.cust && !ucFree(o));
+  if (q.on > 0) { q.on -= dt; for (const o of objs) { if (out(o)) continue; const b = o.b, v = b.velocity; if (o.cust) ucLift(o); if (b.position.y < 300) Body.setVelocity(b, { x: v.x, y: v.y + .3 }); } if (q.on <= 0 || !ok) { q.on = 0; eng.gravity.y = gBase(); if (ok) { for (const o of objs) if (!out(o)) Body.setVelocity(o.b, { x: o.b.velocity.x * .5, y: 7 }); later(.3, () => { sfx.dosun(); shake = Math.max(shake, 12); pop('ドスン', 470, 780, '#ffe27a', 76); }); } } return; }
+  if (ok && (q.n -= dt) <= 0) { q.n = 34; q.on = 3.4; eng.gravity.y = 0; sfx.fuwa(); pop('フワッ', 470, 420, '#d9c8ff', 80); for (const o of objs) if (!out(o) && !o.cust) { Body.setVelocity(o.b, { x: rnd(-1.4, 1.4), y: -rnd(1.4, 3.4) }); Body.setAngularVelocity(o.b, rnd(-.03, .03)); } }
+}
+function petsIn() { // 備品を店に入れる
+  juu = { n: 22, on: 0 }; hikT = 9; if (got('tanu')) { for (const k of ['tanuki', 'oke', 'makura', 'gyunyu', 'yubune']) loadImg(k); if (!objs.some(o => o.kind === 'tanuki')) spawn('tanuki', 130, FLOOR - 4); } if (got('hikoki')) { loadImg('mokei'); if (!objs.some(o => o.kind === 'mokei')) spawn('mokei', 470, 200).cool = t + 2; }
   if (got('hiyo')) for (let i = 0; i < 3; i++) spawn('chick', 240 + i * 90, FLOOR - 4); if (got('neko') && !objs.some(o => o.kind === 'neko')) spawn('neko', 330, FLOOR - 4).life = 1e9;
 }
 function payIn() { // 1日の給料を財布へ。クビの日は3分の1
   const p = Math.round(pay / (spec === ENDLESS ? 3 : 1) / 10) * 10; WAL.y += p; walSave(); $('ewal').textContent = `${yen(WAL.y)}（+${yen(p)}）`; if (spec === ENDLESS) $('ewal').append(mkEl('small', '', 'クビなので3分の1')); shopBtn();
 }
 function shopBtn() { const b = $('shopb'), can = ITEMS.some(q => !WAL.own.includes(q.id) && q.y <= WAL.y); b.hidden = !learned(); b.classList.toggle('can', can); b.setAttribute('aria-label', `購買部。財布は${yen(WAL.y)}${can ? '。買える物がある' : ''}`); }
-function shopPic() { const c = $('shpic'), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); if (!IMG.front || !IMG.front.width) return; shadow(g, 170, 120, 588); g.translate(17, 14); g.scale(.59, .59); const n = wearOf('front'); g.translate(40, 0); g.drawImage(vr(n, goldK()), 0, 0); headOn(g, 'front'); }
+function shopPic() { const c = $('shpic'), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); if (!IMG.front || !IMG.front.width) return; shadow(g, 170, 120, 588); g.translate(30, 54); g.scale(.55, .55); const n = wearOf('front'); g.translate(40, 0); g.drawImage(vr(n, goldK()), 0, 0); headOn(g, 'front'); }
 function shopSay(s) { $('shsay').textContent = s; }
 function shopList() {
   const z = $('shlist'); z.textContent = ''; $('shy').textContent = yen(WAL.y); wearLoad(); shopPic(); Promise.all(Object.values(LOAD)).then(shopPic);
@@ -2423,7 +2447,7 @@ function tick(dt) { // dt 秒だけ進める
 }
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!window.__stop) { if (eng && !helpOn() && !($('title').classList.contains('on'))) { if ($('end').classList.contains('on')) playCam(dt); else { tick(dt); draw(); } } } requestAnimationFrame(frame); }
 // キャンバスの文字は、使う字を先に読み込まないと書体がそろわない
-const TEXT = [...new Set(['フワッズシーーンドスンベリッペタッスポッギュムッアッただいまニョキッガブッガシッモシモシウホ？ピポパ差し入れチーズではない回目ドスーーン浮き重すぎ発射消灯ゴゴゴゴ重力は不安定壁に寄るな本日帰還船内放送隕石が当たります窓が1つ増えました穴はテープで直しました重力を戻しすぎました', 'ベルト暴走中逆回転没収ピンポーンプシュー出発到着キーーーンガガガガガ0123456789kgモゴモゴお預かりします空港長は新人乗り遅れ注意全便欠航中館内放送飛行機が通りますベルトが限界です。つかまってください安全装置が働きました。いま', '二番もお願い開館閉館湯かさ給料倍排水中足腰肩満一番風呂は誰卓球大会会場大宴会場入口館内放送床から湯が出ます仕様栓抜けました流れてくださいお返しスポンやったな？ブルブルフカふかホゲ〜♪球ウキーッ女将', '終わらない勤務模様替え！人さばいたクビまであと回店長の機嫌が直った怒らせる今のは見なかった次だよ？', ...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
+const TEXT = [...new Set(['まあまあ、お茶でもだけならフワッズシーーンドスンベリッペタッスポッギュムッアッただいまニョキッガブッガシッモシモシウホ？ピポパ差し入れチーズではない回目ドスーーン浮き重すぎ発射消灯ゴゴゴゴ重力は不安定壁に寄るな本日帰還船内放送隕石が当たります窓が1つ増えました穴はテープで直しました重力を戻しすぎました', 'ベルト暴走中逆回転没収ピンポーンプシュー出発到着キーーーンガガガガガ0123456789kgモゴモゴお預かりします空港長は新人乗り遅れ注意全便欠航中館内放送飛行機が通りますベルトが限界です。つかまってください安全装置が働きました。いま', '二番もお願い開館閉館湯かさ給料倍排水中足腰肩満一番風呂は誰卓球大会会場大宴会場入口館内放送床から湯が出ます仕様栓抜けました流れてくださいお返しスポンやったな？ブルブルフカふかホゲ〜♪球ウキーッ女将', '終わらない勤務模様替え！人さばいたクビまであと回店長の機嫌が直った怒らせる今のは見なかった次だよ？', ...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
 const fontsReady = Promise.race([Promise.all([`400 40px "Dela Gothic One"`, `800 35px "M PLUS Rounded 1c"`].map(q => document.fonts.load(q, TEXT))).catch(() => 0), new Promise(r => setTimeout(r, 4000))]);
 loadImg('i_ruin'); loadSet(0); loadSet(inPl(day)); Promise.all([sets[0], sets[inPl(day)], fontsReady]).then(() => { for (const n of ['p_thigh', 'p_shin', 'p_arm']) { vr(n, 'dark'); vr(n, 'ink'); } booted = 1; reset(); size(); startLabel(); requestAnimationFrame(frame); loadSet(1).then(() => loadSet(2)).then(() => loadSet(3)).then(() => loadSet(4)).then(() => loadSet(5)); });
 window.__g = { get zg() { return zg; }, ucToggle, ucHole, ucSeal, get kb() { return kb; }, kuAdd, kuLoop, get yu() { return yu; }, yuAdd, yuFlood, YUMAX, get WAL() { return WAL; }, got,  get en() { return en; }, set en1(v) { Object.assign(en, v); },  makeToday, dailyGo, get daily() { return { today, DL, spec, evs, HOME, day }; },  win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };
