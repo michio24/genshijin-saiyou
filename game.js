@@ -48,7 +48,7 @@ function vr(n, k) { // 色ちがい: soot=すす dark=奥の手足 ink=感電の
 const sfx = new Proxy({}, { get: (_, k) => x => SND.play(k, x) });
 let tickS = 0;
 function sounds() { // 場面に合わせて曲の表情と、鳴り続ける音を変える
-  const s = Math.ceil(clock), last = run && !fin && clock <= 10 && clock > 0; SND.rush(last ? 1.18 : 1); if (last && s !== tickS) sfx[s % 2 ? 'tick' : 'tock'](); tickS = s;
+  const s = Math.ceil(clock), last = run && !fin && clock <= 10 && clock > 0; SND.rush(last ? 1.18 : run && spec === ENDLESS ? 1 + Math.min(.2, stats.n * .005) : 1); if (last && s !== tickS) sfx[s % 2 ? 'tick' : 'tock'](); tickS = s;
   SND.dim(run && ev && ev.k === 'dark' ? 1 : 0); SND.bed('rainL', !!(run && (storm || (ev && ev.k === 'spr')))); SND.bed('fireL', !!(fin && fin.camp && run) || run && objs.some(o => o.burn > 0 && !o.d.bit));
 }
 
@@ -91,7 +91,7 @@ const PLACE = [
   { n: 'スーパー', bg: 'shop2', who: ['perm', 'baba', 'sara', 'hai', 'ol', 'rock'], unit: 'ひどさ', letter: ['スーパー勤務を解き、株式会社マンモス本社の部長を命ずる。', '前の店舗も無くなったため。'], go: '本社へ出勤' },
   { n: 'オフィス', bg: 'shop3', who: ['bucho', 'ol', 'sara', 'tetsu', 'sha'], unit: '株価', letter: ['部長の任を解き、代表取締役社長を命ずる。', '本社が無くなり、ほかに誰も残っていないため。'], go: '就任式へ' }
 ];
-const D0 = () => spec === DAILY ? today : DAYS[day], PL = () => PLACE[DAYS[day].pl || 0], inPl = i => (DAYS[i].pl || 0), dayNo = i => DAYS.slice(0, i + 1).filter((d, j) => inPl(j) === inPl(i)).length;
+const D0 = () => spec === DAILY ? today : spec === ENDLESS ? enDay : DAYS[day], PL = () => PLACE[DAYS[day].pl || 0], inPl = i => (DAYS[i].pl || 0), dayNo = i => DAYS.slice(0, i + 1).filter((d, j) => inPl(j) === inPl(i)).length;
 let HOME = [], day = 0;
 const shuf = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
 function layout() { // 品物の並びを決める
@@ -117,6 +117,11 @@ function spawn(kind, x, y, v) { // y は底辺
   return o;
 }
 function kill(o) { o.dead = 1; const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); Composite.remove(eng.world, o.b); if (me.hold === o) me.hold = null; if (me.hat === o) me.hat = null; }
+function fillQueue() { // 品ぞろえに合う注文を並べる
+  const has = k => HOME.some(h => h[0] === k), can = id => { const o = ORDER[id]; return o.need.every(has) && (!o.any || o.any.some(has)); };
+  const D = D0(), feat = shuf((D.feat || []).filter(can)), rest = D.mode === 'kabu' ? shuf(['copy', 'coffee', 'toilet', 'o_kata', 'o_tel', 'o_pc', 'o_nemui', 'o_tea', 'o_mail', 'o_meet', 'o_shred', 'o_hanko', 'fire', 'o_nomi', 'o_yosan'].filter(q => can(q) && !D.feat.includes(q))) : shuf(['bento', 'coffee', 'copy', 'ice', 'daikon', 'toilet', 'cold', 'hot', 'fire', 'cola', 'niku', 'age', 'bana', 'kara', 'gacha', 'atm', 'wind', 'high', 'soft', 'kuji'].filter(q => can(q) && !feat.includes(q) && (day || !['high'].includes(q))));
+  queue = []; for (let i = 0; i < 12; i++) { if (i === 5 && !D.mode) queue.push('rob'); const s = i % 2 && rest.length || !feat.length ? rest : feat; if (s.length) queue.push(s.shift()); }
+}
 function reset() {
   eng = Engine.create(); eng.gravity.y = twist() === 1 ? .5 : 1.35; objs = []; parts = []; pops = []; rockets = []; waves = []; timers = []; t = 0; fxs = []; ban = null;
   const st = (x, y, w, h, o = {}) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: .8, collisionFilter: { category: 1 }, ...o });
@@ -128,9 +133,7 @@ function reset() {
   layout(); HOME.forEach(h => spawn(...h)); if (D0().robo) spawn('robo', 420, FLOOR); ev = null; evs = shuf(D0().ev).slice(0, 3).map((k, i) => [rnd(125, 150) - i * 55, k]); beams = []; found = []; ufo = null;
   Events.on(eng, 'collisionStart', e => e.pairs.forEach(collide));
   cust = null; clock = 180; pay = 0; hid = D0().mode === 'kabu' ? 5 : 0; $('unit').textContent = PL().unit; $('hic').src = `img/i_${D0().mode === 'kabu' ? 'office' : 'boom'}.webp`; $('tlab').textContent = '閉店まで'; custN = 0; settle = 0; lastRestock = 0; stats = { n: 0, ok: 0, combo: 0 }; chN = 0; chT = 0; odRun = 0; odT = .4; specT = 4; $('chain').className = ''; best = []; ring = []; ringT = 0; raw = null; rawL = [];
-  const has = k => HOME.some(h => h[0] === k), can = id => { const o = ORDER[id]; return o.need.every(has) && (!o.any || o.any.some(has)); };
-  const D = D0(), feat = shuf((D.feat || []).filter(can)), rest = D.mode === 'kabu' ? shuf(['copy', 'coffee', 'toilet', 'o_kata', 'o_tel', 'o_pc', 'o_nemui', 'o_tea', 'o_mail', 'o_meet', 'o_shred', 'o_hanko', 'fire', 'o_nomi', 'o_yosan'].filter(q => can(q) && !D.feat.includes(q))) : shuf(['bento', 'coffee', 'copy', 'ice', 'daikon', 'toilet', 'cold', 'hot', 'fire', 'cola', 'niku', 'age', 'bana', 'kara', 'gacha', 'atm', 'wind', 'high', 'soft', 'kuji'].filter(q => can(q) && !feat.includes(q) && (day || !['high'].includes(q))));
-  queue = []; for (let i = 0; i < 12; i++) { if (i === 5 && !D.mode) queue.push('rob'); const s = i % 2 && rest.length || !feat.length ? rest : feat; if (s.length) queue.push(s.shift()); }
+  fillQueue();
   news = null; newsN = 0; kusuT = 0; les = null; lesFin = 0; coach(''); if (!day && !learned()) { les = { n: 0, t: 0, idle: 0, left: 120, used: [], bad: 0, tg: null }; queue = queue.filter(q => !LES.some(l => l[0] === q)); }
   $('pay').textContent = yen(0); setHid();
 }
@@ -203,12 +206,12 @@ const CNAME = { goto: '強盗', riki: '力士', nin: '忍者', ali: '宇宙人',
 function makeCust(id, who, hx, x0) {
   const od = ORDER[id], gho = who === 'gho';
   const b = Bodies.rectangle(x0, FLOOR - 140, 84, 280, { friction: .5, frictionAir: .008, restitution: .25, density: who === 'riki' ? .0034 : .0011, chamfer: { radius: 34 }, collisionFilter: { category: 4, mask: gho ? 1 : 1 | 2 | 8 } });
-  const pt = D0().mode === 'crowd' ? 48 + Math.max(0, wave.n - 3) * 8 : D0().mode ? 34 : [40, 37, 35, 34, 33, 32, 31][day] || 34, c = { cust: 1, d: { n: CNAME[who] || '客', w: 84, h: 280 }, b, I: b.inertia, who, id, od, hx, st: 'enter', temp: od.temp ?? 20, pat: pt, max: pt, coffee: 0, colaN: 0, mizuN: 0, coins: 0, ko: 0, shock: 0, soot: 0, cool: 0, burn: 0, bob: rnd(3), foamN: 0, soupN: 0, wind: 0, gas: 0, dodge: 0, got: 0, gs: 1, gsT: 1, fireT: 0, settle: 0, zura: who === 'bucho' };
+  const pt = spec === ENDLESS ? Math.max(2.5, 36 * .96 ** stats.n) : D0().mode === 'crowd' ? 48 + Math.max(0, wave.n - 3) * 8 : D0().mode ? 34 : [40, 37, 35, 34, 33, 32, 31][day] || 34, c = { cust: 1, d: { n: CNAME[who] || '客', w: 84, h: 280 }, b, I: b.inertia, who, id, od, hx, st: 'enter', temp: od.temp ?? 20, pat: pt, max: pt, coffee: 0, colaN: 0, mizuN: 0, coins: 0, ko: 0, shock: 0, soot: 0, cool: 0, burn: 0, bob: rnd(3), foamN: 0, soupN: 0, wind: 0, gas: 0, dodge: 0, got: 0, gs: 1, gsT: 1, fireT: 0, settle: 0, zura: who === 'bucho' };
   b.o = c; (stats.who ||= new Set()).add(who); Body.setInertia(b, Infinity); Composite.add(eng.world, b); objs.push(c); line.push(c); cust = cust && line.includes(cust) ? cust : c; stats.n++; refill(od); return c;
 }
 function arrive() { spec === DAILY ? seeded(today.no * 97 + custN + 1, arriveIn) : arriveIn(); }
 function arriveIn() {
-  const M = D0().mode; if (line.length || fin || clock <= 0) return; if (M !== 'kabu') hid = 0; seen = {}; log = []; setHid(); sfx.door(); mgr = null; lastDone = -9;
+  const M = D0().mode; if (line.length || fin || clock <= 0) return; if (spec === ENDLESS && enShift()) return; if (M !== 'kabu') hid = 0; seen = {}; log = []; setHid(); sfx.door(); mgr = null; lastDone = -9;
   if (M === 'crowd') { // 行列
     const k = D0().waves[custN++ % D0().waves.length], sale = k === 'sale', n = sale ? 5 : k, has = q => HOME.some(h => h[0] === q), can = shuf(Object.keys(ORDER).filter(q => q.startsWith('s_') && ORDER[q].need.every(has))), step = n > 4 ? 72 : n > 3 ? 84 : 104, x1 = 838 - step * (n - 1), ppl = shuf(PL().who);
     wave = { n, ok: 0, gain: 0, sale };
@@ -478,7 +481,7 @@ function odShow(i) { const z = $('odb'); z.textContent = ''; z.hidden = !!(les |
 function odCard(s) { if (les || spec) return; const z = $('odl'); z.textContent = ''; z.append(mkEl('b', '', '今日のお題')); for (let i = 0; i < 3; i++) { const p = mkEl('p', odHas(day, i) ? 'ok' : ''); p.append(odMeat(odHas(day, i)), mkEl('span', '', odText(day, i))); z.append(p); } z.classList.add('on'); clearTimeout(odCard.t); odCard.t = setTimeout(() => z.classList.remove('on'), s * 1000); }
 
 /* ---------- 特別勤務: 肉が貯まると選べる ---------- */
-const SPEC = [[0, 'いつもの勤務', ''], [5, '月面勤務', '物も客もふわふわ飛ぶ'], [12, '巨人勤務', '一日じゅう巨大'], [20, '嵐の勤務', '雨乞いがすぐたまる'], [30, '花火勤務', '花火が降ってくる'], [1e9, '今日の勤務', '全員が同じ品ぞろえ、同じ客']];
+const SPEC = [[0, 'いつもの勤務', ''], [5, '月面勤務', '物も客もふわふわ飛ぶ'], [12, '巨人勤務', '一日じゅう巨大'], [20, '嵐の勤務', '雨乞いがすぐたまる'], [30, '花火勤務', '花火が降ってくる'], [1e9, '今日の勤務', '全員が同じ品ぞろえ、同じ客'], [1e9, '終わらない勤務', '3回怒らせるとクビ']];
 /* ---------- 今日の勤務 ---------- */
 // 日付から決まる、1日1回の腕くらべ。同じ日なら、だれが遊んでも品ぞろえ・客・出来事・条件が同じになる
 const DAILY = 5, TWIST = [['ふつう', 'いつもどおり。腕だけの勝負'], ['月面', '物も客もふわふわ飛ぶ'], ['巨人', '一日じゅう巨大'], ['嵐', '雨乞いがすぐたまる'], ['花火', '花火が降ってくる']];
@@ -506,13 +509,13 @@ function dailyEnd(lv, top) { // 1回目だけを記録し、見せる用の文�
   const first = DL.no !== today.no, p = Math.round(pay); if (first) { DL = { no: today.no, pay: p, streak: DL.no === today.no - 1 ? (DL.streak || 0) + 1 : 1, best: Math.max(DL.best || 0, p) }; DL.text = `原始人、採用。今日の勤務 第${today.no}回\n${dailyTag()}\n${'🍖'.repeat(lv + 1)}${'⬜'.repeat(4 - lv)} ${yen(p)}\n注文 ${stats.ok}/${stats.n}人　最大${stats.chain || 0}連鎖${top ? `\n一番のやらかし「${top}」` : ''}\n#原始人採用`; try { localStorage.setItem('genshi-daily', JSON.stringify(DL)); } catch { } }
   $('ebest').textContent = first ? `今日の記録に残った。${DL.streak > 1 ? `連続${DL.streak}日目` : '明日は別の勤務'}` : `練習。今日の記録は${yen(DL.pay)}`; $('next').textContent = '今日の結果を見せる';
 }
-async function dailyShare() {
-  const s = `${DL.text}\nhttps://${SITE}/`, say = m => { $('next').textContent = m; setTimeout(() => { if (spec === DAILY && over) $('next').textContent = '今日の結果を見せる'; }, 2600); };
+async function shareText(text, id) { // スマホは共有、それ以外は文をコピー
+  const s = `${text}\nhttps://${SITE}/`, was = id === 'next' ? '今日の結果を見せる' : '結果を見せる', mode = spec, say = m => { $(id).textContent = m; setTimeout(() => { if (spec === mode && over) $(id).textContent = was; }, 2600); };
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: s }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(s); say('コピーした。貼って見せよう'); } catch { const a = mkEl('textarea'); a.value = s; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); say(ok ? 'コピーした。貼って見せよう' : 'コピーできなかった'); }
+  try { await navigator.clipboard.writeText(s); say(id === 'next' ? 'コピーした。貼って見せよう' : 'コピーした'); } catch { const a = mkEl('textarea'); a.value = s; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } a.remove(); say(ok ? id === 'next' ? 'コピーした。貼って見せよう' : 'コピーした' : 'コピーできなかった'); }
 }
 let spec = 0; // 記録とお題には残らない、お楽しみの勤務
-function specStep(dt) { if (!spec || !run || les) return; if (twist() === 2) me.giant = Math.max(me.giant, .5); if (twist() === 4 && !fin && (specT -= dt) <= 0) { specT = 7; if (objs.filter(o => o.kind === 'hanabi').length < 5) spawn('hanabi', rnd(180, 700), -60, { x: rnd(-2, 2), y: 2 }); } }
+function specStep(dt) { if (!spec || !run || les) return; if (spec === ENDLESS) enStep(dt); if (twist() === 2) me.giant = Math.max(me.giant, .5); if (twist() === 4 && !fin && (specT -= dt) <= 0) { specT = 7; if (objs.filter(o => o.kind === 'hanabi').length < 5) spawn('hanabi', rnd(180, 700), -60, { x: rnd(-2, 2), y: 2 }); } }
 let specT = 4;
 
 /* ---------- 見た目だけの演出（遊びの判定には関わらない） ---------- */
@@ -1189,7 +1192,7 @@ function stepCust(c, dt) {
   if (c.id === 'cola' && c.colaN >= 5) done('コーラは浴びた');
   if (c.id === 'rob' && c.ko >= 4) done('防犯に成功した');
   if (c.st !== 'enter' && c.st !== 'held' && !lesHold()) { c.pat -= dt; if (c.pat < 9 && c.st === 'wait' && (c.bob * 3 | 0) !== ((c.bob - dt) * 3 | 0)) { sfx.step(); c.sv = .05; } }
-  if (c.pat <= 0) { c.lost = 1; stats.combo = 0; c.face = 'mad'; sfx.ng(); hint(''); if (c.id === 'rob') { const l = Math.round(pay * .2 / 100) * 100; pay -= l; $('pay').textContent = yen(pay); pop('売上を持っていかれた', 560, 420, '#ff8a70', 48); } else pop('もういいです', clamp(b.position.x, 200, 700), 420, '#ff8a70', 52); leave(c); }
+  if (c.pat <= 0) { c.lost = 1; if (spec === ENDLESS) enMiss(c); stats.combo = 0; c.face = 'mad'; sfx.ng(); hint(''); if (c.id === 'rob') { const l = Math.round(pay * .2 / 100) * 100; pay -= l; $('pay').textContent = yen(pay); pop('売上を持っていかれた', 560, 420, '#ff8a70', 48); } else pop('もういいです', clamp(b.position.x, 200, 700), 420, '#ff8a70', 52); leave(c); }
 }
 
 /* ---------- 更新 ---------- */
@@ -1248,7 +1251,7 @@ function step(dt) {
   const near = line.some(c => { const x = c.b.position.x; return x > 760 && x < 1060 && (c.st === 'enter' || c.st === 'leave' || x > 870); }); adoor += ((near ? 1 : 0) - adoor) * .16; const tn = line.some(c => (c.inToilet && c.suck < .42) || (c.id === 'toilet' && !c.won && c.b.position.x < 330)); tdoor += ((tn ? 1 : 0) - tdoor) * (tn ? .25 : .5);
   ambStep(dt);
   if (run) {
-    if (!fin && !lesHold()) clock -= dt; lesStep(dt); if (les) les.idle += dt; aidStep(dt); const s = Math.max(0, Math.ceil(fin ? 24 - fin.t : clock)); { const v = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; if ($('time').textContent !== v) { $('time').textContent = v; $('tbar').style.setProperty('--p', s / (fin ? 24 : 180)); $('tbox').classList.toggle('low', !!fin || s <= 30); } }
+    if (!fin && !lesHold() && spec !== ENDLESS) clock -= dt; lesStep(dt); if (les) les.idle += dt; aidStep(dt); const s = Math.max(0, Math.ceil(fin ? 24 - fin.t : clock)); if (spec === ENDLESS) enHud(); else { const v = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; if ($('time').textContent !== v) { $('time').textContent = v; $('tbar').style.setProperty('--p', s / (fin ? 24 : 180)); $('tbox').classList.toggle('low', !!fin || s <= 30); } }
     if (clock <= 0 && !fin && !line.some(c => c.settle > 0)) { if (D0().last) startFin(); else if (clock > -12 && line.some(c => !c.won && !['leave', 'enter'].includes(c.st))) { if ($('tlab').textContent !== '残業中') { $('tlab').textContent = '残業中'; hint('閉店！ でも、いる客だけは相手をする'); later(2.5, () => hint('')); } } else end(); }
   }
 }
@@ -1685,6 +1688,31 @@ function playCam(dt) {
   if (!calm && all.length > 1 && (i > b.f.length + 4 || camT * 1 % tot < 1.5)) { for (let y = 0; y < 540; y += 12) for (let x = 0; x < 600; x += 20) { const v = rnd(20, 215) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 20, 12); } } // 場面の切りかわりは砂嵐
 }
 
+/* ---------- 終わらない勤務 ---------- */
+// 閉店なし。3回怒らせるとクビ。客の我慢はだんだん短くなり、10人ごとに品ぞろえが入れかわる
+const ENDLESS = 6, enDay = { ...DAYS[6], n: '終わらない勤務', last: 0, ev: [], feat: [...new Set(DAYS.slice(1, 7).flatMap(d => d.feat))] };
+let en = null, EB = { n: 0, pay: 0 }; try { EB = JSON.parse(localStorage.getItem('genshi-endless')) || EB; } catch { } // EB: 最高記録
+function enBtn() { const b = $('endless'); b.hidden = !learned(); b.disabled = !(sets[0] && sets[0].ok); b.textContent = ''; b.append(mkEl('span', '', '終わらない勤務'), mkEl('small', '', EB.n ? `最高 ${EB.n}人` : '3回でクビ')); $('title').classList.toggle('en', !b.hidden); }
+function enGo() { if ($('endless').disabled) return; dayWas = day; spec = 0; setDay(5); spec = ENDLESS; begin(); }
+function enHud() { const s = en.life ? `あと${en.life}回` : 'クビ'; if ($('time').textContent !== s) { $('time').textContent = s; $('tbar').style.setProperty('--p', en.life / 3); $('tbox').classList.toggle('low', en.life < 2); } }
+function enStep(dt) {
+  if (en.out) return; if (stats.ok >= en.heal) { en.heal += 15; if (en.life < 3) { en.life++; pop('店長の機嫌が直った', 470, 420, '#b8ffd8', 54, `あと${en.life}回`); sfx.twinkle(); } }
+  if (stats.n > 3 && !ev && !evs.length && (en.evT -= dt) <= 0) { en.evT = Math.max(16, 34 - stats.n * .5) + rnd(8); if (!en.evq.length) en.evq = shuf(['mam', 'dark', 'quake', 'hat', 'neko']); evs = [[1e9, en.evq.shift()]]; }
+}
+function enShift() { // 客がいない間に、店の物をまるごと入れかえる
+  if (en.out) return true; if (stats.ok < en.next) return false; en.next += 10; ban = { t: 0, s: '模様替え！', sub: `${stats.ok}人さばいた` }; sfx.shut(); setTimeout(() => sfx.slam(), 280);
+  later(.35, () => { for (const o of [...objs]) if (!o.cust && o !== me.hold && o !== me.hat && o.kind !== 'neko') kill(o); layout(); HOME.forEach(h => spawn(...h)); for (let i = 0; i < 14; i++) P(rnd(60, 880), rnd(300, FLOOR), rnd(-3, 3), -rnd(1, 3), 'steam', .8, 26); custN = 0; fillQueue(); }); later(1.3, arrive); return true;
+}
+function enMiss(c) {
+  if (en.out) return; en.life--; en.last = c; shake = Math.max(shake, calm ? 0 : 12); buzz([40, 40, 40]); if (en.life > 0) { pop(`クビまで あと${en.life}回`, 470, 330, '#ff8a70', 60); later(.9, () => { if (run && !mgr && en.life > 0) { mgr = { t: 0, s: en.life > 1 ? '今のは\n見なかった' : '次は\nクビだよ？' }; sfx.drop(); } }); return; }
+  en.out = 1; evs = []; pop('クビ！', 470, 380, '#ff5a3a', 110); sfx.dodon(); later(1.9, () => { if (run && spec === ENDLESS && en.out) end(); });
+}
+function enEnd() {
+  const n = stats.ok, p = Math.round(pay), rec = n > EB.n || (n === EB.n && n > 0 && p > EB.pay), c = en.last, was = EB.n; if (rec) { EB = { n, pay: p }; try { localStorage.setItem('genshi-endless', JSON.stringify(EB)); } catch { } }
+  const say = c ? `${CNAME[c.who] || '客'}「${c.od.s.replace('\n', '')}」` : ''; en.text = `原始人、採用。終わらない勤務\n${n}人さばいてクビ${rec ? '（自己最高）' : ''}\n${yen(p)}　最大${stats.chain || 0}連鎖${say ? `\nクビの決め手は${say}` : ''}\n#原始人採用`;
+  $('etitle').textContent = 'クビの日の名場面'; $('ebest').textContent = rec ? was ? `自己最高。前は${was}人` : '初めての記録' : EB.n ? `最高は${EB.n}人` : 'だれの注文もかなわなかった'; $('erank').textContent = `${n}人でクビ`; $('esay').textContent = say ? `クビの決め手は${say}` : ''; $('eup').textContent = rec ? '自己最高の人数' : EB.n > n ? `最高まで あと${EB.n - n}人` : n ? '最高と同じ人数' : 'まずは1人、かなえよう'; $('ebar').style.setProperty('--p', EB.n ? n / EB.n : 0); $('end').classList.toggle('top', rec); $('eface').src = `img/${rec ? 'smile' : 'front'}.webp`; $('next').textContent = 'もう一度挑む';
+}
+
 /* ---------- 名場面の保存 ---------- */
 const VMIME = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 const SITE = 'michio24.github.io/genshijin-saiyou';
@@ -1727,17 +1755,17 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('vid').classList.
 function odEnd() { // 明細のお題欄と「もう一度」
   const z = $('eod'), left = [0, 1, 2].filter(i => !odHas(day, i)).length; z.textContent = ''; z.hidden = !!spec;
   for (let i = 0; i < 3; i++) { const ok = odHas(day, i), e = mkEl('div', (ok ? 'ok' : '') + (odRun >> i & 1 ? ' new' : '')); e.append(odMeat(ok), mkEl('span', '', odText(day, i)), mkEl('small', '', ok ? odRun >> i & 1 ? '達成！' : '達成ずみ' : i === 0 ? `あと${yen(Math.max(0, OD[day][0] - pay))}` : i === 1 ? `きょうは${stats.chain || 0}` : 'まだ')); z.append(e); }
-  const a = $('again'); a.textContent = spec === DAILY ? '練習でもう一度' : '同じ日をもう一度'; a.classList.toggle('want', left > 0 && !spec); if (left && !spec) a.append(mkEl('small', '', `お題 あと${left}つ`));
+  const a = $('again'); a.textContent = spec === ENDLESS ? '結果を見せる' : spec === DAILY ? '練習でもう一度' : '同じ日をもう一度'; a.classList.toggle('want', left > 0 && !spec); if (left && !spec) a.append(mkEl('small', '', `お題 あと${left}つ`));
 }
 
 /* ---------- 進行 ---------- */
 const RANK = [[[0, '見習いのまま', '店長「…明日も来るの？」'], [10000, 'バイトリーダーに昇進', '店長「なぜか客は減ってない」'], [30000, '店長に昇進', '元店長「なぜ私が降格なんだ」'], [65000, 'エリア長に昇進', '本部「売上が過去最高です。理由は不明です」'], [120000, '社長に就任', '株主「彼には我々に見えない何かが見えている」']],
   [[0, '試食係のまま', '主任「試食、自分で全部食べたよね？」'], [50000, 'レジ主任に昇進', '客「早い。痛いけど早い」'], [130000, '売り場長に昇進', '本部「たまごの売上だけ異常です」'], [230000, '伝説の店員', '主婦の会「あの店員がいる日に行く」'], [380000, 'スーパーの神', '商店街「像を建てたい」']],
   [[0, '新入社員のまま', '人事「名刺を食べないでください」'], [25000, '主任に昇進', '部長「私のカツラは？」'], [70000, '課長に昇進', '取引先「あの迫力に押し切られた」'], [150000, '専務に昇進', '株主「チャートが燃えているが上がっている」'], [280000, '時の人', '経済誌「常識を知らない経営者、現る」']]];
-function begin() { if (!sets[inPl(day)] || !sets[inPl(day)].ok || !sets[0].ok) return; if (spec !== DAILY) try { localStorage.setItem('genshi-day', day); } catch { } SND.on(); SND.level(0); SND.tune(['shop', 'super', 'office'][inPl(day)]); if (spec === DAILY) seeded(today.no, reset); else reset(); size(); $('title').classList.remove('on'); $('end').classList.remove('on'); hint(''); $('rcpt').classList.remove('on'); over = false; run = true; ban = { t: 0, s: D0().last ? '最終日！' : D0().mode === 'kabu' ? '始業！' : '開店！', sub: `${dayNo(day)}日目「${DAYS[day].n}」` }; later(.45, () => sfx.shut()); later(.6, arrive); odShow(); $('odl').classList.remove('on'); if (spec === DAILY) { ban.sub = `第${today.no}回「${dailyTag()}」`; setTimeout(() => { if (run) dailyCard(); }, 1000); } else if (spec) ban.sub = SPEC[spec][1]; else setTimeout(() => { if (run) odCard(4.5); }, 1000); }
+function begin() { if (!sets[inPl(day)] || !sets[inPl(day)].ok || !sets[0].ok) return; if (spec < DAILY) try { localStorage.setItem('genshi-day', day); } catch { } SND.on(); SND.level(0); SND.tune(['shop', 'super', 'office'][inPl(day)]); if (spec === ENDLESS) en = { life: 3, heal: 15, next: 10, evT: 12, evq: [], out: 0, last: null, text: '' }; if (spec === DAILY) seeded(today.no, reset); else reset(); if (spec === ENDLESS) $('tlab').textContent = 'クビまで'; size(); $('title').classList.remove('on'); $('end').classList.remove('on'); hint(''); $('rcpt').classList.remove('on'); over = false; run = true; ban = { t: 0, s: D0().last ? '最終日！' : D0().mode === 'kabu' ? '始業！' : '開店！', sub: `${dayNo(day)}日目「${DAYS[day].n}」` }; later(.45, () => sfx.shut()); later(.6, arrive); odShow(); $('odl').classList.remove('on'); if (spec === DAILY) { ban.sub = `第${today.no}回「${dailyTag()}」`; setTimeout(() => { if (run) dailyCard(); }, 1000); } else if (spec) ban.sub = SPEC[spec][1] + (spec === ENDLESS ? '。3回怒らせるとクビ' : ''); else setTimeout(() => { if (run) odCard(4.5); }, 1000); }
 function end() {
   odCheck(); chainEnd(); odCheck(); $('odl').classList.remove('on');
-  if (!(fin && fin.tiles)) { ban = { t: 0, c: 1, s: D0().mode === 'kabu' ? '終業！' : '閉店！', sub: 'おつかれさまでした' }; sfx.shut(); setTimeout(() => sfx.slam(), 280); }
+  if (!(fin && fin.tiles)) { ban = { t: 0, c: 1, s: spec === ENDLESS ? 'クビ！' : D0().mode === 'kabu' ? '終業！' : '閉店！', sub: spec === ENDLESS ? `${stats.ok}人さばいた` : 'おつかれさまでした' }; sfx.shut(); setTimeout(() => sfx.slam(), 280); }
   if (!camClips().length && raw) { rawCut(1); if (raw.f.length) best = [{ n: raw.n, name: raw.name, f: raw.f }]; }
   run = false; over = true; hint(''); const r = RANK[inPl(day)].filter(q => pay >= q[0]).pop(); if (!spec) saveDay(day, pay); let hi = 0; try { hi = +localStorage.getItem('genshi-best' + (inPl(day) || '')) || 0; if (pay > hi && !spec) localStorage.setItem('genshi-best' + (inPl(day) || ''), pay); } catch { }
   const R = RANK[inPl(day)], lv = R.indexOf(r), up = R[lv + 1], top = pay > hi && !spec, nz = found.length;
@@ -1748,7 +1776,7 @@ function end() {
   for (const [i, [nm, p]] of cr.slice(0, 3).entries()) { const k = Object.keys(CRIME).find(q => CRIME[q][0] === nm), li = mkEl('li'); li.append(mkEl('em', '', i + 1), zImg('c:' + k), mkEl('span', '', nm), mkEl('b', '', '+' + p)); z3.append(li); } $('etopb').hidden = !cr.length;
   const was = R.indexOf(R.filter(q => hi >= q[0]).pop()), upg = lv > was && !spec; $('end').classList.toggle('upg', upg); $('eupg').textContent = lv === R.length - 1 ? '最高位！' : '昇進！'; camBtns(); $('echain').textContent = stats.chain > 1 ? `${stats.chain}連鎖` : 'なし'; odEnd();
   $('enew').textContent = ''; found.slice(0, 6).forEach(k => { const e = zImg(k); e.title = zName(k); $('enew').append(e); }); if (nz > 6) { const e = document.createElement('b'); e.textContent = `+${nz - 6}`; $('enew').append(e); }
-  $('next').textContent = D0().last ? '翌朝の新聞を見る' : `${dayNo(day) + 1}日目「${DAYS[day + 1].n}」へ`; $('zbtn2').textContent = `やらかし図鑑 ${ZU.size}/${zTotal()}`; $('epay').textContent = yen(calm ? pay : 0); if (spec === DAILY) dailyEnd(lv, cr.length ? cr[0][0] : '');
+  $('next').textContent = D0().last ? '翌朝の新聞を見る' : `${dayNo(day) + 1}日目「${DAYS[day + 1].n}」へ`; $('zbtn2').textContent = `やらかし図鑑 ${ZU.size}/${zTotal()}`; $('epay').textContent = yen(calm ? pay : 0); if (spec === DAILY) dailyEnd(lv, cr.length ? cr[0][0] : ''); if (spec === ENDLESS) enEnd();
   if (!calm) { const v = pay, t0 = performance.now() + 1000, f = now => { if (!over) return; const q = clamp((now - t0) / 900, 0, 1); $('epay').textContent = yen(v * (1 - (1 - q) ** 3)); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } // 給料を数え上げる
   setTimeout(() => { $('end').classList.add('on'); $('end').scrollTop = 0; sfx.ok(); const on = (s, f) => setTimeout(() => { if (over && $('end').classList.contains('on')) f(); }, s); on(900, () => SND.tune('result')); on(150, () => sfx.paper()); if (!calm) { on(1250, () => sfx.coin()); on(1500, () => sfx.pay()); } on(calm ? 100 : 1950, () => { sfx.stamp(); if (upg) { sfx.twinkle(); confetti(upg && top ? 70 : 40); } }); }, 700); SND.tune(null); SND.level(0); SND.dim(0); SND.bed('rainL', false); SND.bed('fireL', false); camT = 0;
 }
@@ -1793,8 +1821,8 @@ addEventListener('keydown', e => { if (helpOn()) { if (e.key === 'Escape') hideH
 const showMute = () => { for (const id of ['mute', 'mute2']) { $(id).classList.toggle('off', SND.muted); $(id).setAttribute('aria-label', SND.muted ? '音を出す' : '音を消す'); } }; $('mute').onclick = $('mute2').onclick = () => { SND.mute(!SND.muted); showMute(); }; showMute();
 SND.prepare(); SND.tune('title'); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => SND.on(), { capture: true }); // 最初に触られるまで音は出せない
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.id.startsWith('v-')) sfx.click(); });
-$('start').onclick = () => { if ($('start').disabled) return; punch0(); begin(); }; $('again').onclick = begin; $('next').onclick = () => { if (spec === DAILY) { dailyShare(); return; } if (D0().last) { showNews(); return; } setDay(day + 1); begin(); };
-$('jgo').onclick = () => { $('jirei').classList.remove('on'); const last = inPl(day) === 2; if (last) { setDay(0); $('end').classList.remove('on'); showEnding(); return; } setDay(last ? 0 : day + 1); $('end').classList.remove('on'); $('title').classList.add('on'); SND.tune('title'); }; $('home').onclick = () => { $('end').classList.remove('on'); $('title').classList.add('on'); if (spec === DAILY) { spec = 0; day = dayWas; } setDay(day); SND.tune('title'); };
+$('start').onclick = () => { if ($('start').disabled) return; punch0(); begin(); }; $('again').onclick = () => { if (spec === ENDLESS) shareText(en.text, 'again'); else begin(); }; $('next').onclick = () => { if (spec === DAILY) { shareText(DL.text, 'next'); return; } if (spec === ENDLESS) { begin(); return; } if (D0().last) { showNews(); return; } setDay(day + 1); begin(); };
+$('jgo').onclick = () => { $('jirei').classList.remove('on'); const last = inPl(day) === 2; if (last) { setDay(0); $('end').classList.remove('on'); showEnding(); return; } setDay(last ? 0 : day + 1); $('end').classList.remove('on'); $('title').classList.add('on'); SND.tune('title'); }; $('home').onclick = () => { $('end').classList.remove('on'); $('title').classList.add('on'); if (spec >= DAILY) { spec = 0; day = dayWas; } setDay(day); SND.tune('title'); };
 function showLetter() { $('gogai').classList.remove('on'); const [a, b] = PL().letter; $('jbody').textContent = a; $('jwhy').textContent = b; $('jnote').textContent = inPl(day) === 2 ? '就任式の会場は、まだ建っていません。' : ''; $('jto').src = `img/i_${['super', 'office', 'm5'][inPl(day)]}.webp`; $('jgo').textContent = PL().go; setTimeout(() => { if ($('jirei').classList.contains('on')) sfx.stamp(); }, 1050); $('jirei').classList.add('on'); $('jirei').scrollTop = 0; sfx.snare(); }
 $('ggo').onclick = showLetter;
 const GOGAI = [['コンビニ、更地に', '店員「ウホ」', 'コンビニ'], ['スーパーも更地に', '2軒目。店員「ウホ」', 'スーパー'], ['本社、ついに更地', '3棟目。部長「ウホ」', '本社ビル']];
@@ -1859,10 +1887,10 @@ function punch0() { // 出勤。タイムカードが切られて、表紙が上
   const T = $('title'); if (calm) return; sfx.stamp(); const c = mkEl('i', 'card', '出勤'); T.append(c); T.classList.add('bye'); setTimeout(() => { T.classList.remove('bye'); c.remove(); }, 480);
 }
 const zTotal = () => Object.keys(CRIME).length + Object.keys(ORDER).length;
-function startLabel() { dailyBtn(); const p = inPl(day), ok = sets[0] && sets[0].ok && sets[p] && sets[p].ok && booted; $('start').disabled = !ok; $('start').textContent = ok ? '出勤する' : `準備中 ${Math.floor((prog[0] + (p ? prog[p] : 0)) / (FILES[0].length + (p ? FILES[p].length : 0)) * 99)}%`; }
+function startLabel() { dailyBtn(); enBtn(); const p = inPl(day), ok = sets[0] && sets[0].ok && sets[p] && sets[p].ok && booted; $('start').disabled = !ok; $('start').textContent = ok ? '出勤する' : `準備中 ${Math.floor((prog[0] + (p ? prog[p] : 0)) / (FILES[0].length + (p ? FILES[p].length : 0)) * 99)}%`; }
 function setDay(d) {
   day = clamp(d | 0, 0, DAYS.length - 1); const p = inPl(day); drawShift();
-  { const u = `img/title_${PL().bg}.webp`; if ($('tart').getAttribute('src') !== u) $('tart').src = u; } $('dname').textContent = `${dayNo(day)}日目「${D0().n}」`; $('dadd').textContent = D0().add + (!day && !learned() ? '。練習つき' : ''); $('zbtn').textContent = $('zbtn2').textContent = `やらかし図鑑 ${ZU.size}/${zTotal()}`; if (booted) { loadSet(p); reset(); size(); } startLabel();
+  { const u = `img/title_${PL().bg}.webp`; if ($('tart').getAttribute('src') !== u) $('tart').src = u; } $('dname').textContent = `${dayNo(day)}日目「${D0().n}」`; $('dadd').textContent = D0().add + (!day && !learned() ? '。練習つき' : ''); $('zbtn2').textContent = `やらかし図鑑 ${ZU.size}/${zTotal()}`; $('zbtn').textContent = ''; $('zbtn').append(mkEl('i', '', 'やらかし'), '図鑑', mkEl('u', '', ` ${ZU.size}/${zTotal()}`)); if (booted) { loadSet(p); reset(); size(); } startLabel();
 }
 const ZRANK = [[0, '見習い調査員'], [.15, '調査員'], [.4, '主任調査員'], [.7, 'やらかし専門家'], [1, 'やらかし博士']];
 let zPg = 0, zRows = [], zAt = 0;
@@ -1904,6 +1932,7 @@ function showHow() {
 }
 const hideHow = () => $('help').classList.remove('on'), helpOn = () => $('help').classList.contains('on');
 $('hbtn').onclick = $('hbtn2').onclick = showHow; $('hclose').onclick = hideHow; $('cskip').onclick = () => lesEnd(1);
+$('endless').onclick = () => { sfx.stamp(); enGo(); };
 $('daily').onclick = () => { sfx.stamp(); dailyGo(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('title').classList.contains('on')) dailyBtn(); }); // 日付が変わっていたら出し直す
 $('hagain').onclick = () => { if (!sets[0] || !sets[0].ok) return; try { localStorage.removeItem('genshi-tut'); } catch { } hideHow(); setDay(0); begin(); };
@@ -1919,8 +1948,8 @@ function tick(dt) { // dt 秒だけ進める
 }
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!window.__stop) { if (eng && !helpOn() && !($('title').classList.contains('on'))) { if ($('end').classList.contains('on')) playCam(dt); else { tick(dt); draw(); } } } requestAnimationFrame(frame); }
 // キャンバスの文字は、使う字を先に読み込まないと書体がそろわない
-const TEXT = [...new Set([...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
+const TEXT = [...new Set(['終わらない勤務模様替え！人さばいたクビまであと回店長の機嫌が直った怒らせる今のは見なかった次だよ？', ...TWIST.flat(), '今日の勤務第回「・」', 'ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
 const fontsReady = Promise.race([Promise.all([`400 40px "Dela Gothic One"`, `800 35px "M PLUS Rounded 1c"`].map(q => document.fonts.load(q, TEXT))).catch(() => 0), new Promise(r => setTimeout(r, 4000))]);
 loadImg('i_ruin'); loadSet(0); loadSet(inPl(day)); Promise.all([sets[0], sets[inPl(day)], fontsReady]).then(() => { for (const n of ['p_thigh', 'p_shin', 'p_arm']) { vr(n, 'dark'); vr(n, 'ink'); } booted = 1; reset(); size(); startLabel(); requestAnimationFrame(frame); loadSet(1).then(() => loadSet(2)); });
-window.__g = { makeToday, dailyGo, get daily() { return { today, DL, spec, evs, HOME, day }; },  win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };
+window.__g = { get en() { return en; }, set en1(v) { Object.assign(en, v); },  makeToday, dailyGo, get daily() { return { today, DL, spec, evs, HOME, day }; },  win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };
 }
