@@ -1628,24 +1628,68 @@ const CW = 300, CH = 270;
 let raw = null, rawL = []; // raw: 一番暴れた場面。注文が1つもかなわなかった日の名場面になる
 function rawAdd(p, name) { rawL = rawL.filter(q => t - q.t < 4); rawL.push({ t, p, name }); const s = rawL.reduce((a, q) => a + q.p, 0); if (s > (raw ? raw.p * 1.15 : 0)) raw = { p: s, name: rawL.reduce((a, q) => q.p > a.p ? q : a).name, n: hid, at: t + 1.2, f: null, old: raw && (raw.f ? raw : raw.old) }; }
 function rawCut(now) { if (raw && !raw.f && (now || t >= raw.at)) { raw.f = ring.slice(); raw.old = null; } }
-function record(dt) { if (!run) return; if ((ringT -= dt) > 0) return; ringT = .1; rawCut(); let c = ring.length >= 55 ? ring.shift() : null; if (c && raw && (raw.f || raw.old && raw.old.f || []).includes(c)) c = null; if (!c) { c = document.createElement('canvas'); c.width = CW; c.height = CH; } const s = CW / VW; draw(c.getContext('2d'), CW, CH, s, 0, CH - 1000 * s, 1, 0); ring.push(c); }
+function record(dt) { if (!run) return; if ((ringT -= dt) > 0) return; ringT = .1; rawCut(); let c = ring.length >= 55 ? ring.shift() : null; if (c && raw && (raw.f || raw.old && raw.old.f || []).includes(c)) c = null; if (!c) { c = document.createElement('canvas'); c.width = CW; c.height = CH; } const s = CW / VW; draw(c.getContext('2d'), CW, CH, s, 0, CH - 1000 * s, 1, 0); { const now = performance.now(); c.snd = sndL.map(q => [q[0], q[1], Math.max(-.1, (q[2] - now) / 1000)]); sndL = []; } ring.push(c); }
+let sndL = []; SND.heard = (k, x) => { if (run && k !== 'click') sndL.push([k, x, performance.now()]); }; // 前のコマの後に鳴った音
 function saveClip(n, name) { if (best.length < 2 || n > best[best.length - 1].n) { best.push({ n, name, f: ring }); ring = []; best.sort((a, b) => b.n - a.n); best.length = Math.min(best.length, 2); } }
 let camT = 0, camK = -1;
 const camClips = () => best.filter(b => b.f.length);
-function camBtns() { const z = $('tvb'), L = camClips(); z.textContent = ''; camK = -1; if (L.length > 1) L.forEach((b, i) => { const e = mkEl('button', '', `名場面${i + 1}`); e.onclick = () => camJump(i); z.append(e); }); }
+function camBtns() { const z = $('tvb'), L = camClips(); z.textContent = ''; camK = -1; $('tvs').hidden = !L.length; if (L.length > 1) L.forEach((b, i) => { const e = mkEl('button'); e.append(mkEl('span', '', '名場面'), String(i + 1)); e.setAttribute('aria-label', `名場面${i + 1}`); e.onclick = () => camJump(i); z.append(e); }); }
 function camJump(i) { const L = camClips(); if (!L.length) return; i %= L.length; camT = L.slice(0, i).reduce((s, b) => s + b.f.length + 8, 0); sfx.click(); }
 $('cam').onclick = () => camJump(camK + 1);
 function confetti(n) { if (calm) return; const z = $('econf'), C = ['#ffcf33', '#e5484d', '#3aa76a', '#3e9ee5', '#ff8ad1', '#fff']; for (let i = 0; i < n; i++) { const e = mkEl('i'); e.style.cssText = `left:${rnd(100)}%;background:${C[i % 6]};width:${rnd(7, 13)}px;height:${rnd(9, 18)}px`; z.append(e); e.animate([{ transform: `translateY(-30px) rotate(0)` }, { transform: `translate(${rnd(-90, 90)}px,${innerHeight + 40}px) rotate(${rnd(-900, 900)}deg)` }], { duration: rnd(1700, 3300), delay: rnd(500), easing: 'cubic-bezier(.2,.2,.6,1)', fill: 'both' }).onfinish = () => e.remove(); } }
+function camPic(g, b, i, lamp) { // 名場面 b の i コマ目を 600×540 に描く
+  g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(b.f[Math.min(i, b.f.length - 1)], 0, 0, 600, 540);
+  g.globalCompositeOperation = 'color'; g.fillStyle = 'rgba(90,130,120,.55)'; g.fillRect(0, 0, 600, 540); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < 540; y += 4) g.fillRect(0, y, 600, 1.6);
+  g.textAlign = 'left'; g.font = `400 24px ${FT}`; g.fillStyle = '#fff'; g.fillText('防犯カメラ 2番', 22, 42); if (lamp) { g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(566, 34, 10, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(20,12,8,.82)'; g.fillRect(0, 476, 600, 64); g.fillStyle = '#ffcf33'; g.font = `400 28px ${FT}`; g.fillText(`${PL().unit}×${b.n}`, 22, 518); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 24px "M PLUS Rounded 1c",sans-serif`; g.fillText(b.name, 580, 517);
+}
 function playCam(dt) {
+  if ($('vid').classList.contains('on')) return;
   const g = $('cam').getContext('2d'), all = best.filter(b => b.f.length); if (!all.length) { g.fillStyle = '#111'; g.fillRect(0, 0, 600, 540); g.fillStyle = '#fff'; g.font = `400 34px ${FT}`; g.textAlign = 'center'; g.fillText('何も映っていなかった', 300, 280); return; }
   camT += dt * 10; let i = camT | 0, tot = all.reduce((s, b) => s + b.f.length + 8, 0); i %= tot; let b = all[0]; for (b of all) { if (i < b.f.length + 8) break; i -= b.f.length + 8; }
   { const k = all.indexOf(b); if (k !== camK) { camK = k; [...$('tvb').children].forEach((e, j) => e.setAttribute('aria-pressed', j === k)); } }
-  g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(b.f[Math.min(i, b.f.length - 1)], 0, 0, 600, 540);
-  g.globalCompositeOperation = 'color'; g.fillStyle = 'rgba(90,130,120,.55)'; g.fillRect(0, 0, 600, 540); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.16)'; for (let y = 0; y < 540; y += 4) g.fillRect(0, y, 600, 1.6);
-  g.textAlign = 'left'; g.font = `400 24px ${FT}`; g.fillStyle = '#fff'; g.fillText('防犯カメラ 2番', 22, 42); if (camT % 10 < 6) { g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(566, 34, 10, 0, 7); g.fill(); }
-  g.fillStyle = 'rgba(20,12,8,.82)'; g.fillRect(0, 476, 600, 64); g.fillStyle = '#ffcf33'; g.font = `400 28px ${FT}`; g.fillText(`${PL().unit}×${b.n}`, 22, 518); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 24px "M PLUS Rounded 1c",sans-serif`; g.fillText(b.name, 580, 517);
+  camPic(g, b, i, camT % 10 < 6);
   if (!calm && all.length > 1 && (i > b.f.length + 4 || camT * 1 % tot < 1.5)) { for (let y = 0; y < 540; y += 12) for (let x = 0; x < 600; x += 20) { const v = rnd(20, 215) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 20, 12); } } // 場面の切りかわりは砂嵐
 }
+
+/* ---------- 名場面の保存 ---------- */
+const VMIME = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+const SITE = 'michio24.github.io/genshijin-saiyou';
+let vJob = null, vOut = null; // 書き出し中の仕事と、できた物 { file, url }
+function vidPic(g, b, i, lamp) { // 720×810。上が映像、下が題名
+  g.save(); g.scale(1.2, 1.2); camPic(g, b, i, lamp); g.restore(); g.fillStyle = '#ffcf33'; g.fillRect(0, 648, 720, 162); g.fillStyle = '#c4351d'; g.fillRect(0, 648, 720, 7);
+  const L = $('logo2'); if (L.naturalWidth) g.drawImage(L, 18, 662, 225, 140); g.textAlign = 'left'; g.fillStyle = '#c4351d'; g.font = `400 32px ${FT}`; g.fillText('ひどいほど、給料が上がる。', 262, 726); g.fillStyle = '#2b1a10'; g.font = `800 23px "M PLUS Rounded 1c",sans-serif`; g.fillText(SITE, 264, 768);
+}
+function vidShow(state, msg) { $('vid').dataset.s = state; $('vmsg').textContent = msg; }
+function vidDone(b, blob, ext) { // できた物を見せて、保存か共有を選んでもらう
+  const f = new File([blob], `原始人採用_${b.name.replace(/[\\/:*?"<>|\s]/g, '')}.${ext}`, { type: blob.type.split(';')[0] }), mv = ext !== 'png'; vOut = { file: f, url: URL.createObjectURL(f), text: `${PL().n}の防犯カメラに「${b.name}」が映っていた。${PL().unit}×${b.n}　#原始人採用\nhttps://${SITE}/` };
+  $('vmov').hidden = !mv; $('vcv').hidden = mv; if (mv) { $('vmov').src = vOut.url; $('vmov').muted = SND.muted; if (!calm) $('vmov').play().catch(() => 0); } $('vsave').textContent = mv ? '動画を保存' : '画像を保存'; $('vsave').href = vOut.url; $('vsave').download = f.name;
+  let can = false; try { can = !!navigator.canShare && navigator.canShare({ files: [f] }); } catch { } $('vshare').hidden = !can; $('vpic').hidden = !mv; vidShow('done', mv ? '証拠映像ができました' : '証拠写真ができました'); $('vsave').focus({ preventScroll: true });
+}
+function vidStop() { const j = vJob; vJob = null; if (!j) return; if (j.rec && j.rec.state !== 'inactive') j.rec.stop(); if (j.tape) j.tape.stop(); if (j.st) j.st.getTracks().forEach(q => q.stop()); }
+function vidDrop() { $('vmov').pause(); $('vmov').removeAttribute('src'); $('vmov').load(); if (vOut) { const u = vOut.url; vOut = null; setTimeout(() => URL.revokeObjectURL(u), 60000); } }
+function vidPhoto(b) { // 動画が作れない時や、写真がほしい時
+  vidStop(); vidDrop(); $('vmov').hidden = true; $('vcv').hidden = false; vidPic($('vcv').getContext('2d'), b, b.f.length >> 1, 1);
+  try { $('vcv').toBlob(q => { if (!$('vid').classList.contains('on')) return; if (q) vidDone(b, q, 'png'); else vidFail(); }, 'image/png'); } catch { vidFail(); }
+}
+function vidFail() { vidShow('ng', location.protocol === 'file:' ? 'この開き方では保存できません。公開ページで遊ぶと保存できます' : 'このブラウザでは保存できませんでした'); $('vclose').focus({ preventScroll: true }); }
+function vidMake(b) {
+  const cv2 = $('vcv'), g = cv2.getContext('2d'), n = b.f.length, sec = n / 10 + .8; vidDrop(); $('vmov').hidden = true; cv2.hidden = false; $('vbar').style.setProperty('--p', 0); vidPic(g, b, 0, 1); $('vid').classList.add('on'); vidShow('rec', '証拠映像を書き出しています'); $('vclose').focus({ preventScroll: true });
+  const type = window.MediaRecorder && cv2.captureStream && VMIME.find(m => MediaRecorder.isTypeSupported(m)); if (!type) { vidPhoto(b); return; }
+  const j = vJob = { b }, out = [];
+  try {
+    j.st = cv2.captureStream(30); j.tape = SND.tape(['shop', 'super', 'office'][inPl(day)], sec, b.f.flatMap((c, i) => (c.snd || []).map(q => [q[0], q[1], i / 10 + q[2]]))); if (j.tape) j.tape.stream.getAudioTracks().forEach(q => j.st.addTrack(q));
+    j.rec = new MediaRecorder(j.st, { mimeType: type, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 }); j.rec.ondataavailable = e => { if (e.data.size) out.push(e.data); };
+    j.rec.onstop = () => { if (!j.ok || !$('vid').classList.contains('on')) return; const q = new Blob(out, { type }); if (q.size > 1000) vidDone(b, q, type.includes('mp4') ? 'mp4' : 'webm'); else vidPhoto(b); }; j.rec.onerror = () => { if (vJob === j) vidPhoto(b); }; j.rec.start();
+  } catch { vidStop(); vidPhoto(b); return; }
+  const t0 = performance.now() + 150, f = now => { if (vJob !== j) return; const e = Math.max(0, (now - t0) / 1000); vidPic(g, b, e * 10 | 0, e % 1 < .6); $('vbar').style.setProperty('--p', Math.min(1, e / sec)); if (e >= sec) { j.ok = 1; vidStop(); } else requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+function vidClose() { vidStop(); vidDrop(); $('vid').classList.remove('on'); if ($('end').classList.contains('on')) { SND.tune('result'); $('tvs').focus({ preventScroll: true }); } }
+$('tvs').onclick = () => { const b = camClips()[Math.max(0, camK)]; if (!b) return; SND.tune(null); vidMake(b); $('vid').b = b; };
+$('vclose').onclick = vidClose; $('vpic').onclick = () => vidPhoto($('vid').b); $('vagain').onclick = () => vidMake($('vid').b);
+$('vshare').onclick = () => { if (vOut) navigator.share({ files: [vOut.file], text: vOut.text }).catch(e => { if (e.name !== 'AbortError') vidShow('done', '共有できませんでした。保存してから送ってください'); }); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && vJob) { vidStop(); vidShow('stop', '画面を離れたので、書き出しが止まりました'); } }); // 裏に回ると映像も音も止まるため
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('vid').classList.contains('on')) vidClose(); });
 
 function odEnd() { // 明細のお題欄と「もう一度」
   const z = $('eod'), left = [0, 1, 2].filter(i => !odHas(day, i)).length; z.textContent = ''; z.hidden = !!spec;
@@ -1840,7 +1884,7 @@ function tick(dt) { // dt 秒だけ進める
 }
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!window.__stop) { if (eng && !helpOn() && !($('title').classList.contains('on'))) { if ($('end').classList.contains('on')) playCam(dt); else { tick(dt); draw(); } } } requestAnimationFrame(frame); }
 // キャンバスの文字は、使う字を先に読み込まないと書体がそろわない
-const TEXT = [...new Set([...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
+const TEXT = [...new Set(['ひどいほど、給料が上がる。', SITE, ...Object.values(CRIME).map(c => c[0]), ...Object.values(DEF).map(d => d.n), ...Object.values(ORDER).flatMap(o => [o.s, o.ok]), ...Object.values(VERB), ...MGR, ...Object.values(DAYS).map(d => d.n), ...Object.values(CNAME), ...Object.values(NEWS).flat(), ...Object.values(EVN), ...POST.flat().join(''), ...OMEN.flat().join(''), ...Object.values(FINSAY), ...CAMP.flat(), '連鎖いい流れ止まらない誰か止めて災害伝説ボーナスお題達成！かせぐ勤務', ...OD.map(q => q[3]), 'ピシッメリッミシミシグラッ壁が抜けた天井も最終日！……立ってる肉、いい匂い明日来ますレシートください星がきれい店内放送換気よくなりました本日より露天営業です', 'くじ特賞またハズレゴロゴロフシャーッニャちょいまた来ました今日は何が飛ぶの？前回燃え傘、返しに0を1つ多く押したあと倍給料！店内放送発注が多かったです猫いま触ると損', '組目特売全員で次こそ速報社員が「」。株価理由は不明回復暴落ストップ高大入り感謝目標六十残業ゼロの日決算Ｖ', '野生解放雨乞いウホオオオッヒィッスポッパオーン部長（自称）社長お、おはようございます…草その絵、買います！これ私？マンモス手形をつける描く肩車で景色は見えた大声', '特売！人の行列をさばいたその服どこのスポンッヒヤッモサモサするかたいピカピカあたたかい米ポンッ契約します承認危険送信中ミシッハックション建物の根性▲▼円株価…見たな？摩擦で投げたから食べられた燃えたポン菓子になった再起動しなかった', 'ドロンプシュースカボヨピヨ♪！ハズレ小銭アタリドスコイウホえ、それも？力士忍者宇宙人幽霊ロボット大富豪個ドドドブツグラ初抱えられて髪は乾いた目覚めすぎた皮を知充電されショートで札出', '開閉店始終業おつかれさまでした日目「」0123456789+×…？Z注文達成！店長が補充売上を持っていかれたもういいですドガッゲシッドスンッゴンッガブッゲフッチーン待ちほかほか溶けてきたキラーン使用中うほ客強盗をまだ冷たい炭じゃないか防犯カメラ番ひどさ何も映っていなかった温かい燃えてるけど紙は来焦げ体まった花火届コーラ浴び成功'].join(''))].join('');
 const fontsReady = Promise.race([Promise.all([`400 40px "Dela Gothic One"`, `800 35px "M PLUS Rounded 1c"`].map(q => document.fonts.load(q, TEXT))).catch(() => 0), new Promise(r => setTimeout(r, 4000))]);
 loadImg('i_ruin'); loadSet(0); loadSet(inPl(day)); Promise.all([sets[0], sets[inPl(day)], fontsReady]).then(() => { for (const n of ['p_thigh', 'p_shin', 'p_arm']) { vr(n, 'dark'); vr(n, 'ink'); } booted = 1; reset(); size(); startLabel(); requestAnimationFrame(frame); loadSet(1).then(() => loadSet(2)); });
 window.__g = { win(c) { on(c, () => done()); }, get les() { return les; }, sfx, MOOD, EMO, face, drawCust, drawMe, spawnCust: makeCust, set cut(v) { cut = v; }, set mgr(v) { mgr = v; }, tick, draw, tap, order, begin, setVerb, end, setDay, showNews, showEnding, endPic, startCamp, collapse, startEv, spawn, crime, startFin, loadSet, sets, ORDER, rain() { setWild(60); rainDance(); }, boom, burst, strike, get s() { return { fxs, pops, objs, me, cust, hid, pay, clock, t, run, parts, stats, best, custN, queue, ev, ZU, rockets, line, fin, wave, storm, wild, verb }; }, set wave0(v) { DAYS[day].waves[0] = v; }, force(id) { queue[custN] = id; } };

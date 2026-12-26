@@ -161,10 +161,10 @@ window.SND = (() => {
   })().catch(e => { console.warn('音を作れませんでした', String(e && e.stack || e)); });
 
   /* ---------- 出口 ---------- */
-  function graph(c) { // 効果音と曲を別々に通し、最後に軽く抑えて音割れを防ぐ
+  function graph(c, to = c.destination) { // 効果音と曲を別々に通し、最後に軽く抑えて音割れを防ぐ
     const master = c.createGain(), lim = c.createDynamicsCompressor(), sfx = c.createGain(), mus = c.createGain(), lp = c.createBiquadFilter(), rev = c.createConvolver(), rg = c.createGain(); lim.threshold.value = -14; lim.ratio.value = 7; lim.knee.value = 10; lim.attack.value = .003; lim.release.value = .18; lp.type = 'lowpass'; lp.frequency.value = 15000; sfx.gain.value = .8; mus.gain.value = .34; rg.gain.value = .7;
     const n = c.sampleRate * 1.3 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let q = 0; q < 2; q++) { const a = ir.getChannelData(q); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * (.55 - .4 * i / n); a[i] = y * Math.exp(-i / n * 6.5) * .5; } } rev.buffer = ir;
-    sfx.connect(lim); mus.connect(lp).connect(lim); rev.connect(rg).connect(lim); lim.connect(master).connect(c.destination); return { c, master, sfx, mus, lp, rev };
+    sfx.connect(lim); mus.connect(lp).connect(lim); rev.connect(rg).connect(lim); lim.connect(master).connect(to); return { c, master, sfx, mus, lp, rev };
   }
   function shot(g, b, t, v, rate, pan, to, wet, off) { // 1音を鳴らす
     const c = g.c, s = c.createBufferSource(), e = c.createGain(); s.buffer = b; s.playbackRate.value = rate; e.gain.setValueAtTime(v, t); if (off) { e.gain.setValueAtTime(v, t + off); e.gain.linearRampToValueAtTime(.0001, t + off + .07); } s.connect(e); let n = e; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; e.connect(p); n = p; } n.connect(to); if (wet) { const w = c.createGain(); w.gain.value = wet; n.connect(w).connect(g.rev); } s.start(t); if (off) s.stop(t + off + .09); return s;
@@ -174,7 +174,7 @@ window.SND = (() => {
   const last = {}; let live = 0, combo = 0, comboT = 0;
   const GAP = { point: .05, step: .05, foam: .09, gas: .1, coin: .06, zap: .09, boom: .09, thunder: .12, clang: .06 };
   function play(k, x) { // x は店内の横位置（0〜940）。省略すると中央
-    if (!G || !bufs[k] || !bufs[k].length || G.c.state !== 'running') return; const t = G.c.currentTime; if (t - (last[k] || -9) < (GAP[k] || .035) || (live > 26 && FX[k][1] < .6)) return; last[k] = t; let rate = R(.95, 1.055);
+    if (!G || !bufs[k] || !bufs[k].length || G.c.state !== 'running') return; const t = G.c.currentTime; if (t - (last[k] || -9) < (GAP[k] || .035) || (live > 26 && FX[k][1] < .6)) return; last[k] = t; if (api.heard) api.heard(k, x); let rate = R(.95, 1.055);
     if (k === 'point') { combo = t - comboT < 1.1 ? Math.min(combo + 1, 12) : 0; comboT = t; rate = 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][combo] / 12); } else if (['ok', 'ng', 'door', 'bless', 'ding', 'ring', 'bell', 'magic', 'found', 'twinkle', 'pay', 'chant', 'tick', 'tock'].includes(k)) rate = 1;
     const b = bufs[k][Math.random() * bufs[k].length | 0], s = shot(G, b, t, FX[k][1] * R(.92, 1.04), rate, typeof x === 'number' ? Math.max(-.7, Math.min(.7, (x - 470) / 620)) : 0, G.sfx, FX[k][4] || .05); live++; s.onended = () => live--;
     if (['boom', 'thunder', 'fall3'].includes(k)) duck(.28, .9); else if (['roar', 'mam', 'ok', 'slam', 'dodon'].includes(k)) duck(.5, .6);
@@ -247,6 +247,13 @@ window.SND = (() => {
     prepare() { try { if (!bufs['i:plk']) plkMake(); } catch { } return prepare(); },
     on() { // 最初に触られた時に音を出せるようにする
       if (!G) try { const c = new (window.AudioContext || window.webkitAudioContext)(); G = graph(c); G.master.gain.value = muted ? 0 : .9; setInterval(pump, 70); document.addEventListener('visibilitychange', () => { document.hidden ? c.suspend() : c.resume(); }); } catch { return; } if (!document.hidden) G.c.resume(); api.prepare();
+    },
+    heard: null, // 効果音が鳴るたびに呼ばれる
+    tape(k, sec, hits) { // 動画に入れる音。曲と効果音 [名前, 横位置, 秒] を、店の音とは別の出口へ流す
+      if (!G || !ready || G.c.state !== 'running' || !G.c.createMediaStreamDestination) return null; const c = G.c, d = c.createMediaStreamDestination(), g = graph(c, d), T = TUNES[k], st = 15 / T.bpm, t0 = c.currentTime + .15, m = g.master.gain; m.setValueAtTime(.9, t0); m.setValueAtTime(.9, t0 + sec - .5); m.linearRampToValueAtTime(.0001, t0 + sec);
+      for (let i = 0; i * st < sec; i++) bar16(g, T, g.mus, i, t0 + i * st, st, 1);
+      for (const [n, x, s] of hits) { const b = bufs[n]; if (b && b.length && s < sec) shot(g, b[Math.random() * b.length | 0], t0 + Math.max(0, s), FX[n][1], 1, typeof x === 'number' ? Math.max(-.7, Math.min(.7, (x - 470) / 620)) : 0, g.sfx, FX[n][4] || .05); }
+      return { stream: d.stream, stop() { g.master.disconnect(); } };
     },
     play, bed, tune: setTune, get muted() { return muted; },
     mute(v) { muted = v; try { localStorage.setItem('genshi-mute', v ? '1' : '0'); } catch { } if (G) G.master.gain.setTargetAtTime(v ? 0 : .9, G.c.currentTime, .02); },
